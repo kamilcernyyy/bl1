@@ -31,7 +31,7 @@ Inter (proměnný, optická velikost 14–32, self-hosted, latin + latin-ext). D
 
 | Role | 1440 | 390 | Řádek | Prostrkání |
 |---|---|---|---|---|
-| display (jen BLATEC v úvodu) | 265–384 podle varianty | 92–103 | 0,8 | −0,045 em |
+| display (jen BLATEC v úvodu) | 17,5 vw, nejvýš 29 % výšky okna | 92–103 | 0,8 | −0,045 em |
 | h1 | 56 | 36 | 1,08 | −0,03 em |
 | h2 | 40 | 30 | 1,12 | −0,025 em |
 | h3 | 24 | 21 | 1,25 | −0,015 em |
@@ -51,3 +51,12 @@ GSAP + ScrollTrigger. Nejvýš 400 ms, jen fotky (měřítko 1,04 → 1) a odezv
 
 ## Cesta k prohlídce
 Jedna akce, jeden název, jeden styl: hlavička, úvod, každý neprodaný řádek nabídky, detail, patička, mobilní spodní lišta. U domu nese číslo domu, které se předvyplní. V řádku tabulky zní krátce „Prohlídka“.
+
+## Doplnění po kontrole
+
+- **Hlavní akce:** plný akcent má jen „Domluvit prohlídku“ (hlavička, úvod, detail, patička, formulář, mobilní lišta) a tlačítko v kartě vybraného domu. „Prohlídka“ v řádku tabulky a v mobilní kartě je obrysová, 1 px grafit, při najetí a stisku vyplněná akcentem.
+- **Stavy:** tečka 8 px a text. Volný akcent, rezervace dřevo, prodaný tmavší beton. Tečka je jediný kulatý prvek rozhraní.
+- **Situace:** výkres shora podle leteckého snímku (`src/v4/situace.py`). Jen linie a plochy. Volný omítka s grafitovým obrysem, rezervace dřevo, prodaný šrafa z tmavšího betonu, vybraný akcent.
+- **Úvod na počítači:** fotka je hlavní plocha, nápis BLATEC a „u Olomouce“ v omítce leží přes její spodní část na grafitovém závoji. Kontrast se měří proti nejsvětlejšímu místu pod písmem na všech fotkách střídání.
+- **Půdorys:** linie 1,5 px grafit, podklad omítka, bez bílé plochy, vždy s popiskem, dokud je ilustrační.
+- **Úvodní stránka:** každá fotka nejvýš jednou.

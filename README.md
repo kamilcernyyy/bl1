@@ -106,3 +106,7 @@ Nový design podle připomínek klientky. Systém je v `src/v4/DESIGN.md`, zdroj
 - [ ] Doplnit zásady zpracování osobních údajů a odkaz na ně u souhlasů.
 - [ ] Odstranit `noindex`, přepsat `BASE` v `src/v4/build.py` na finální doménu a přidat sitemap do robots.txt.
 - [ ] Ověřit s klientkou ceny, plochy, stavy, čísla domů v situaci a dojezdové časy.
+
+**Skutečné půdorysy (v4).** Soubor stačí vložit do `src/v4/pudorysy/` a spustit build, ilustrační výkres i popisek zmizí samy. Název: `patrovy-0.svg` (přízemí), `patrovy-1.svg` (patro), `prizemni-0.svg`, nebo pro jeden konkrétní dům `dum-4-0.svg`. Funguje svg, webp, png a jpg.
+
+**Čísla domů v situaci (v4).** Letecký snímek čísla nemá. Přiřazení je v `ORDER` v `src/v4/situace.py` a je to předpoklad, který musí potvrdit HP DOMY.
