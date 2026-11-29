@@ -90,3 +90,19 @@ HTML, CSS, vanilla JS, GSAP 3.12.5 + ScrollTrigger (lokálně v `js/`).
 Písma Michroma, Inter a Encode Sans Expanded hostovaná lokálně v `fonts/` (woff2, latin + latin-ext), bez Google Fonts.
 Obrázky WebP v několika šířkách přes `srcset`. Respektuje `prefers-reduced-motion`.
 Detail domu má strukturovaná data schema.org (`SingleFamilyResidence`).
+
+## Verze 4 (`v4/`)
+
+Nový design podle připomínek klientky. Systém je v `src/v4/DESIGN.md`, zdroje v `src/v4/` (`build.py`, `style.css`, `app.js`, `fonts/`), návrhy variant v `src/v4/navrhy/`.
+
+- Sestavení: `python3 src/v4/build.py` (potřebuje Pillow). Data, texty, popisky fotek, titulky a JSON-LD bere z `src/build.py`, `src/v2/build.py` a hotových stránek `v2/`, takže v2 musí v repozitáři zůstat.
+- Pohyb: GSAP + ScrollTrigger se načítají až po stránce a hýbou jen fotkami a pečetí. Text se nikdy neskrývá.
+- Všechny akce „Domluvit prohlídku“ vedou na formulář `#prohlidka` na téže stránce a předají číslo domu. `kontakt.html#dum-4` dům předvyplní.
+
+**Úkoly před spuštěním v4**
+
+- [ ] Napojit formulář prohlídky na e-mail nebo CRM: místo je v `src/v4/app.js` pod značkou `MÍSTO PRO NAPOJENÍ`. Teď se nikam nic neodesílá. Po napojení smazat větu „Ukázka: formulář zatím nikam neodesílá“.
+- [ ] Napojit hlídacího psa (`[data-wd]`).
+- [ ] Doplnit zásady zpracování osobních údajů a odkaz na ně u souhlasů.
+- [ ] Odstranit `noindex`, přepsat `BASE` v `src/v4/build.py` na finální doménu a přidat sitemap do robots.txt.
+- [ ] Ověřit s klientkou ceny, plochy, stavy, čísla domů v situaci a dojezdové časy.

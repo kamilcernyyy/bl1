@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/v4",
+      "destination": "/v4/",
+      "permanent": false
+    },
+    {
       "source": "/v3",
       "destination": "/v3/",
       "permanent": false
