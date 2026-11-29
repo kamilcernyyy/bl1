@@ -280,3 +280,29 @@
   });
 
 })();
+
+/* house picker: hover, focus or tap a plot to see the house */
+(() => {
+  const box = document.querySelector('[data-pick]'), D = window.BLATEC; if (!box || !D) return;
+  const ST = { volny: 'volný', rezervace: 'rezervace', prodany: 'prodaný' }, $ = s => box.querySelector(s);
+  const photo = { 2: 'carport', 4: 'terasa', 6: 'entry', 7: 'terasa', 8: 'street', 9: 'bungalow', 11: 'entry', 12: 'bungalow', 13: 'street', 14: 'bazen' };
+  const price = h => h.status === 'prodany' ? 'Prodáno' : h.price ? h.price.toLocaleString('cs-CZ') + ' Kč' : 'Na dotaz';
+  $('[data-lots]').innerHTML = D.houses.map(h => { const g = D.geo[h.id], cx = g.x + g.w / 2, hh = h.type === 'patrovy' ? 64 : 52, y = g.north ? g.y + 110 : g.y + 196 - 110 - hh + 24;
+    return `<g class="lot lot--${h.status}" data-lot="${h.id}" tabindex="0" role="button" aria-pressed="false" aria-label="Dům ${h.id}, ${ST[h.status]}, ${price(h)}"><rect class="g" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}"/><rect class="r" x="${g.x + 18}" y="${y}" width="${g.w - 36}" height="${hh}"/><text x="${cx}" y="${g.north ? g.y + 60 : g.y + 160}">${h.id}</text></g>`; }).join('');
+  let cur = 0;
+  const show = id => { if (id === cur) return; cur = id; const h = D.houses.find(x => x.id === id), im = photo[id] || h.img;
+    box.querySelectorAll('.lot').forEach(l => { const on = +l.dataset.lot === id; l.classList.toggle('is-on', on); l.setAttribute('aria-pressed', on); });
+    const i = $('[data-p-img]'); i.src = `img/${im}-800.webp`; i.alt = `HP DOMY Blatec – dům ${id}`;
+    $('[data-p-name]').textContent = 'Dům ' + id; const s = $('[data-p-st]'); s.className = 'st st--' + h.status; s.textContent = ST[h.status];
+    $('[data-p-price]').textContent = price(h); $('[data-p-type]').textContent = `${h.label} ${h.disp}`; $('[data-p-area]').textContent = String(h.area).replace('.', ',') + ' m²';
+    $('[data-p-plot]').textContent = h.plot + ' m²'; $('[data-p-gar]').textContent = 'na ' + h.garden;
+    const b = $('[data-p-book]'); b.hidden = h.status === 'prodany'; b.dataset.house = id; b.textContent = `Domluvit prohlídku domu ${id}`;
+    $('[data-p-link]').href = `dum-${id}.html`; };
+  const at = e => { const l = e.target.closest('[data-lot]'); return l && +l.dataset.lot; };
+  const svg = $('.pick__map svg');
+  if (matchMedia('(hover:hover)').matches) svg.addEventListener('mouseover', e => { const i = at(e); if (i) show(i); });
+  svg.addEventListener('focusin', e => { const i = at(e); if (i) show(i); });
+  svg.addEventListener('click', e => { const i = at(e); if (i) show(i); });
+  svg.addEventListener('keydown', e => { const i = at(e); if (i && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.href = `dum-${i}.html`; } });
+  show(2);
+})();
