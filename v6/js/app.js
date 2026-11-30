@@ -172,7 +172,7 @@ window.BLATEC={"houses":[{"id":1,"type":"patrovy","plot":612,"price":9890000,"st
     const cs = getComputedStyle(el), w = parseFloat(cs.borderTopWidth); if (w < .5) return; el.style.setProperty('--lc', cs.borderTopColor); el.style.setProperty('--s', 0); el.classList.add('ln');
     gsap.to(el, { '--s': 1, duration: 1.4, ease: IO, scrollTrigger: { trigger: el, start: 'top 94%', once: true } }); });
   /* cells, steps, houses and the footer follow one after another */
-  const NR = qa('main .ns > div, main .nproc__r li, main .np, main .nt__tabs button').filter(below);
+  const NR = qa('main .ns > div, main .nproc__r li, main .nt__tabs button').filter(below);
   gsap.set(NR, { y: 28, opacity: 0 });
   ScrollTrigger.batch(NR, { start: 'top 94%', once: true, onEnter: b => gsap.to(b, { y: 0, opacity: 1, duration: 1, ease: E, stagger: .08, overwrite: true, clearProps: 'transform,opacity' }) });
   /* big photographs: a wipe from below, then a slow drift */

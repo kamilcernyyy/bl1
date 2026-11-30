@@ -521,3 +521,29 @@ h1{letter-spacing:-.02em}h2{letter-spacing:-.02em;line-height:1.15}h3{letter-spa
 .vis{margin-inline:0;border-top:0}.vis__f{padding-left:var(--m)}
 .nf__p{padding:28px 0 0}
 }
+
+/* ===== v6 revize (30. 11.): mobile and spacing fixes ===== */
+:root{--sec:96px}
+.vis .pick{margin:6px 0 4px}
+.vis--k{margin-top:24px}
+@media(max-width:760px){
+:root{--sec:56px}
+/* hero: picture, card and both buttons fit above the action bar */
+.nh__i{height:max(260px,calc(100svh - 470px));min-height:0}
+.nh__c{margin-top:-40px;padding:20px 18px 20px}
+.nh__k{margin-bottom:8px;font-size:14px}.nh h1{font-size:50px}.nh h1 span{font-size:22px;margin-top:6px}
+.nh__t{display:none}.nh__a{margin-top:18px;gap:8px}.nh__a .nb{min-height:52px;padding:0 12px;font-size:15px}
+/* hero section title + lead tighter */
+.ni{gap:28px}
+/* chips fit on one or two lines */
+.vis .pick span{font-size:16px;padding:0 8px;min-width:38px}.vis .pick .any{padding:0 10px}
+.chips{flex-wrap:wrap;overflow:visible;margin-inline:0;padding:4px 0;max-width:none}
+/* travel list */
+.tv b{font-size:20px;font-weight:600}.tv li>:first-child{line-height:1.25}
+/* sections that sit right under a heading */
+.nsec>h2,.nsec__h{margin-bottom:24px}
+.np{height:380px}
+.vis--k{margin-top:0}
+.nf{padding-top:56px}
+}
+@media(max-width:760px){.nh__a{display:grid;grid-template-columns:1fr}.nh__a .nb{width:100%;font-size:16px}}
