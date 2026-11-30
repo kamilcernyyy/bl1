@@ -78,21 +78,33 @@ def table(hs, tools=False):
         r += f'<tr data-id="{i}" class="r--{h["status"]}"><th scope="row"><b>Dům {i}</b></th><td data-l="Typ">{h["label"]}</td><td data-l="Dispozice">{h["disp"]}</td><td data-l="Užitná plocha">{area(h["area"])}</td><td data-l="Pozemek">{area(h["plot"])}<span class="s zd">Zahrada na {h["garden"]}</span></td><td class="c-st" data-l="Stav">{st(h)}</td><td data-l="Cena"><b>{price(h)}</b></td><td class="c-de" data-l="Detail"><span class="dcell"><a class="lnk" href="dum-{i}.html">Detail<span class="sr"> domu {i}</span></a>{t}</span></td><td class="c-pr">{"" if h["status"] == "prodany" else cta(i, "Prohlídka", "row-cta").replace('class="cta row-cta"', 'class="row-cta"')}</td></tr>'
     return '<div class="tw"><table class="tb"><thead><tr>' + "".join(f'<th scope="col">{c}</th>' for c in C) + f'<th scope="col"><span class="sr">Prohlídka</span></th></tr></thead><tbody>{r}</tbody></table></div>'
 def visit(house=None, page="", pic="carport"):
-    """Visit form as a sheet of rows: label on the left, the answer on the line; no boxes. Sold houses are not offered."""
+    """Visit form tied to one house: its picture and title block on the left, name, phone and time on the right.
+    Without a house the left side shows the project and the house picker is open. Sold houses are not offered."""
     tag = "h1" if page == "kontakt" else "h2"
+    by = {h["id"]: h for h in HOUSES}
+    H = by.get(house) if house else None
+    def tb(h):
+        if not h: return [("Projekt", f"Blatec · {len(HOUSES)} domů"), ("Volných", str(len(FREE))), ("Cena od", f"{MINP_TXT}&nbsp;mil.&nbsp;Kč")]
+        return [("Dům", f'{h["id"]} · {h["label"].lower()} {h["disp"]}'), ("Plocha", area(h["area"])), ("Pozemek", area(h["plot"])), ("Cena", price(h))]
+    nb = lambda t: [(k, v.replace("&nbsp;", "\u00a0")) for k, v in t]
+    pic_ = lambda n: {"s": f"img/{n}-{next((x for x in sorted(WS[n]) if x >= 1200), max(WS[n]))}.webp", "ss": ", ".join(f"img/{n}-{w}.webp {w}w" for w in sorted(WS[n])), "a": alt(n)}
+    data = {h["id"]: {**pic_(h["img"]), "t": nb(tb(h))} for h in HOUSES if h["status"] != "prodany"}
+    data[0] = {**pic_(pic), "t": nb(tb(None))}
+    rows = lambda h: "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in tb(h))
     rad = lambda name, items, sel: "".join(f'<label><input type="radio" name="{name}" value="{v}"{" checked" if v == sel else ""}><span{c}>{t}</span></label>' for v, t, c in items)
-    row = lambda k, label, body, note="": f'<div class="fr" role="radiogroup" aria-labelledby="l-{k}"><span class="fr__l" id="l-{k}">{label}</span><div class="fr__c"><div class="pick">{body}</div>{note}</div></div>'
     hs = [("", "Zatím nevím", ' class="any"')] + [(str(h["id"]), f'<i class="sr">Dům </i>{h["id"]}' + (f'<i class="sr">, {STATUS[h["status"]]}</i>' if h["status"] != "volny" else ""), f' class="h--{h["status"]}"') for h in HOUSES if h["status"] != "prodany"]
-    topic = row("topic", "Téma", rad("topic", [(v, t, "") for v, t in (("prohlidka", "Prohlídka"), ("cena", "Cena a dostupnost"), ("financovani", "Financování"), ("jine", "Jiný dotaz"))], "prohlidka")) if page == "kontakt" else ""
-    when = row("part", "Kdy", rad("part", [(v, v, "") for v in ("kdykoli", "dopoledne", "odpoledne", "podvečer")], "kdykoli"))
-    field = lambda n, label, attrs: f'<label class="fr f"><span class="fr__l">{label}</span><input name="{n}" {attrs}></label>'
     crumb = crumbs([("Kontakt", None)]) if page == "kontakt" else ""
-    return f'''<section class="vis{" vis--k" if page == "kontakt" else ""}" id="prohlidka" aria-labelledby="vis-t"><div class="vis__l">{crumb}<{tag} id="vis-t">{"Kontakt, prohlídka" if page == "kontakt" else "Domluvte si prohlídku"}</{tag}><p class="p">Prodejce vám ukáže pozemek na místě, projde s&nbsp;vámi půdorysy a&nbsp;poradí s&nbsp;financováním.</p>
-<ol class="steps"><li>Vyberete dům a&nbsp;kdy se vám to hodí.</li><li>Prodejce Pavel Čundrla se vám ozve a&nbsp;potvrdí čas.</li><li>Sejdete se v&nbsp;Blatci přímo na pozemku.</li></ol><a class="tel" href="tel:{TEL}">{TEL_TXT}</a>{ph(pic, "32", "(min-width:1000px) 42vw, 1px")}</div>
-<div class="vis__r"><form class="fm" id="visit" novalidate data-page="{page}">{topic}{row("house", "Dům", rad("house", hs, str(house) if house else ""), '<p class="s fr__n">Tečka: dům v&nbsp;rezervaci</p>')}
-{field("name", "Jméno", 'autocomplete="name" placeholder="Jméno a příjmení" required')}{field("tel", "Telefon", 'type="tel" autocomplete="tel" placeholder="+420" required')}{field("email", "E-mail <span class=s>nepovinný</span>", 'type="email" autocomplete="email" placeholder="vas@email.cz"')}{when}
-<div class="fr fr--end"><label class="agree"><input type="checkbox" name="ok" required><span>Souhlasím, aby mě prodejce kvůli prohlídce kontaktoval. Údaje použijeme jen k&nbsp;vyřízení dotazu.</span></label><button class="cta" type="submit">{ACT}</button></div></form>
-<div class="done" id="done" hidden><h2 tabindex="-1">Děkujeme</h2><p>Prodejce se vám brzy ozve. Spěcháte? Volejte <a href="tel:{TEL}">{TEL_TXT}</a>.</p><dl class="kv"><div><dt>Dům</dt><dd data-d-house></dd></div><div><dt>Kdy</dt><dd data-d-part></dd></div><div><dt>Kontakt</dt><dd data-d-name></dd></div></dl><p class="s">Ukázka: formulář zatím nikam neodesílá</p></div></div></section>'''
+    n = H["id"] if H else ""
+    title = f"Prohlídka domu&nbsp;{n}" if H else ("Kontakt a&nbsp;prohlídka" if page == "kontakt" else "Domluvte si prohlídku")
+    return f'''<section class="vis{" vis--k" if page == "kontakt" else ""}" id="prohlidka" aria-labelledby="vis-t" data-vis="{esc(json.dumps(data, ensure_ascii=False, separators=(",", ":")))}" data-t0="{"Kontakt a prohlídka" if page == "kontakt" else "Domluvte si prohlídku"}">
+<div class="vis__p">{img(H["img"] if H else pic, "(min-width:1001px) 58vw, 100vw")}<dl class="vtb" aria-live="polite">{rows(H)}</dl></div>
+<div class="vis__f">{crumb}<{tag} id="vis-t">{title}</{tag}><p class="vis__chg"{"" if H else " hidden"}>Chcete vidět jiný dům? <button type="button" class="lnk" data-chg>Vybrat jiný</button></p>
+<form class="fm" id="visit" novalidate data-page="{page}"><div class="fr" role="radiogroup" aria-labelledby="l-house"{" hidden" if H else ""}><span class="fr__l" id="l-house">Dům</span><div class="fr__c"><div class="pick">{rad("house", hs, str(house) if H else "")}</div><p class="s fr__n">Tečka: dům v&nbsp;rezervaci</p></div></div>
+<label class="fr f"><span class="fr__l">Jméno</span><input name="name" autocomplete="name" placeholder="Jméno a příjmení" required></label><label class="fr f"><span class="fr__l">Telefon</span><input name="tel" type="tel" autocomplete="tel" placeholder="+420" required></label>
+<div class="fr" role="radiogroup" aria-labelledby="l-part"><span class="fr__l" id="l-part">Kdy</span><div class="fr__c"><div class="pick">{rad("part", [(v, v, "") for v in ("kdykoli", "dopoledne", "odpoledne", "podvečer")], "kdykoli")}</div></div></div>
+<button class="cta" type="submit" data-ct>{f"Domluvit prohlídku domu {n}" if H else ACT}</button><p class="s fm__n">E-mail nepotřebujeme, prodejce vám zavolá. Odesláním souhlasíte, aby vás kvůli prohlídce kontaktoval; údaje použijeme jen k&nbsp;domluvě prohlídky.</p></form>
+<div class="done" id="done" hidden><h2 tabindex="-1">Děkujeme</h2><p>Prodejce se vám brzy ozve. Spěcháte? Volejte <a href="tel:{TEL}">{TEL_TXT}</a>.</p><dl class="kv"><div><dt>Dům</dt><dd data-d-house></dd></div><div><dt>Kdy</dt><dd data-d-part></dd></div><div><dt>Kontakt</dt><dd data-d-name></dd></div></dl><p class="s">Ukázka: formulář zatím nikam neodesílá</p></div>
+<p class="vis__tel">Raději zavoláte? <a href="tel:{TEL}">{TEL_TXT}</a><span class="s">Pavel Čundrla, Impuls Reality</span></p></div></section>'''
 def crumbs(items): return '<nav class="crumbs" aria-label="Drobečková navigace"><a href="index.html">Blatec</a>' + "".join(f'<span aria-hidden="true">/</span>' + (f'<a href="{u}">{t}</a>' if u else f"<span>{t}</span>") for t, u in items) + "</nav>"
 def watch(preset, head, text, house=None):
     c = "".join(f'<button type="button" data-wt="{k}" aria-pressed="{str(k in preset).lower()}">{n if not (house and k == "dum") else f"Uvolnění domu {house}"}</button>' for k, n in WD_TOPICS)

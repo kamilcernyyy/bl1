@@ -167,8 +167,8 @@ html.leaving .veil{animation:none;opacity:1;visibility:visible;transition:opacit
 .mo .hero .reel__p{animation:fade .6s calc(var(--t0) + 1.4s) both}
 .facts dd,.sumh dd,.nums b{font-variant-numeric:tabular-nums}
 /* sub-page heads and the first photograph */
-.mo .ph1>*,.mo .dh .crumbs,.mo .dh__t>*,.mo .dh .df>div,.mo .dh .tools,.mo .vis--k .vis__l>*{animation:up 1s .12s var(--ease) both}
-.mo .ph1>:nth-child(2),.mo .dh__t>:nth-child(1),.mo .vis--k .vis__l>:nth-child(2){animation-delay:.2s}.mo .ph1>:nth-child(3),.mo .dh__t>:nth-child(2),.mo .vis--k .vis__l>:nth-child(3){animation-delay:.28s}.mo .ph1>:nth-child(4),.mo .vis--k .vis__l>:nth-child(4){animation-delay:.36s}.mo .ph1>:nth-child(n+5),.mo .vis--k .vis__l>:nth-child(n+5){animation-delay:.44s}
+.mo .ph1>*,.mo .dh .crumbs,.mo .dh__t>*,.mo .dh .df>div,.mo .dh .tools,.mo .vis--k .vis__f>*{animation:up 1s .12s var(--ease) both}
+.mo .ph1>:nth-child(2),.mo .dh__t>:nth-child(1),.mo .vis--k .vis__f>:nth-child(2){animation-delay:.2s}.mo .ph1>:nth-child(3),.mo .dh__t>:nth-child(2),.mo .vis--k .vis__f>:nth-child(3){animation-delay:.28s}.mo .ph1>:nth-child(4),.mo .vis--k .vis__l>:nth-child(4){animation-delay:.36s}.mo .ph1>:nth-child(n+5),.mo .vis--k .vis__l>:nth-child(n+5){animation-delay:.44s}
 .mo .dh .df>div:nth-child(1){animation-delay:.3s}.mo .dh .df>div:nth-child(2){animation-delay:.35s}.mo .dh .df>div:nth-child(3){animation-delay:.4s}.mo .dh .df>div:nth-child(4){animation-delay:.45s}.mo .dh .df>div:nth-child(5){animation-delay:.5s}.mo .dh .df>div:nth-child(6){animation-delay:.55s}.mo .dh .tools{animation-delay:.6s}
 .mo .ph--in .ph__b::before{content:"";position:absolute;inset:0;z-index:2;background:var(--omitka);transform-origin:50% 0;animation:curtain 1.3s .25s var(--io) both;pointer-events:none}
 .mo .ph--in .ph__b img{animation:push 2.6s .25s var(--ease) backwards}
@@ -205,7 +205,7 @@ html.leaving .veil{animation:none;opacity:1;visibility:visible;transition:opacit
 /* ===== BRAND (30. 11.): materials of the houses, the language of a project drawing. Palette from the renders: plaster, stone, larch, graphite, garden. ===== */
 body{background-image:url(img/zrno.webp);background-size:128px}
 .sec--b{background-image:url(img/zrno.webp);background-size:128px}
-.vis /* atika: the strong top edge of the flat roofs */
+/* atika: the strong top edge of the flat roofs */
 .card{border-top:5px solid var(--grafit);background:var(--panel)}
 .df{border-top:4px solid var(--grafit)}
 /* crop marks on the main photographs */
@@ -312,3 +312,22 @@ body{background-image:url(img/zrno.webp);background-size:128px}
 .ft__m{overflow:hidden;padding:clamp(20px,3vw,44px) var(--m) 0;font-size:calc((100vw - var(--m) * 2) * .2935);height:calc(.67em + clamp(20px,3vw,44px));line-height:0;text-align:left}
 .ft__m span{display:block;font-weight:600;margin-left:-.065em;text-transform:uppercase;letter-spacing:-.045em;line-height:.74;white-space:nowrap;color:#ECE7DF}
 @media(max-width:760px){.ft{padding-bottom:calc(76px + env(safe-area-inset-bottom))}.ft__n{gap:0 12px;padding-block:28px}.ft__n a{font-size:19px;padding:6px 0}.ft .ft__c{grid-template-columns:minmax(0,1fr)}.ft__c>div+div{border-left:0;border-top:1px solid #3D4245}.ft__c>div{padding:24px 0}.ft .ft__b{flex-direction:column;align-items:center;text-align:center;padding-top:20px}}
+
+/* ===== visit block tied to one house (30. 11., varianta 3): its picture and title block, then name, phone, time ===== */
+.vis{grid-template-columns:7fr 5fr;align-items:stretch}
+.vis__p{position:relative;min-height:680px;overflow:hidden;background:var(--beton-s)}.vis__p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s}
+.vtb{position:absolute;left:var(--m);bottom:40px;z-index:1;display:grid;grid-template-columns:auto auto;gap:6px 28px;margin:0;padding:18px 22px 20px;background:var(--panel);border-top:5px solid var(--grafit);font-size:16px}
+.vtb div{display:contents}.vtb dt{color:var(--text2)}.vtb dd{margin:0;font-weight:600}
+.vis__f{display:flex;flex-direction:column;justify-content:center;padding:88px var(--m) 72px 64px;min-width:0}
+.vis__f>h1,.vis__f>h2{font-size:var(--h2);line-height:1.1;letter-spacing:-.02em}.vis--k .vis__f>h1{font-size:var(--h1)}
+.vis__chg{margin-top:12px;color:var(--text2)}.vis__chg .lnk{font:inherit;color:var(--grafit);background:none;border:0;padding:0;cursor:pointer}
+.vis .fm{margin-top:32px;max-width:none}
+.vis .fm .cta{width:100%;margin-top:28px}.fm__n{margin-top:14px}
+.vis__tel{margin-top:36px;padding-top:20px;border-top:1px solid #C9BEAE;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.vis__tel a{font-weight:600;font-size:19px}
+.done{margin-top:28px}
+@media(max-width:1000px){.vis{grid-template-columns:minmax(0,1fr)}.vis__p{min-height:0;aspect-ratio:4/3}.vtb{left:var(--m);right:var(--m);bottom:0;grid-template-columns:auto 1fr;gap:4px 18px;padding:14px 18px 16px;font-size:15px}.vis__f{padding:40px var(--m) 56px}}
+@media(max-width:760px){.vis .fr{padding-top:12px}.vis__p{aspect-ratio:auto;height:330px}}
+.vis{grid-template-columns:6fr 5fr}.vis .fr{grid-template-columns:minmax(0,1fr);gap:0;padding:14px 0 6px;min-height:0}.vis .fr__l{padding-top:0;font-size:14px}.vis .fr input:not([type=radio]):not([type=checkbox]){padding:4px 0 6px}.vis .fr.f small{grid-column:1;padding-bottom:6px}.vis .pick{margin:6px -10px 4px}
+@media(max-width:1000px){.vis{grid-template-columns:minmax(0,1fr)}}
+.vis__chg .lnk{text-decoration:underline;text-underline-offset:4px;font-weight:600}
+@media(max-width:1000px){.vis--k .vis__p{order:2}}

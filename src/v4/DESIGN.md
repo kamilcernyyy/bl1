@@ -35,7 +35,7 @@ Doplňkový text #57524B (6,3 : 1 na omítce). Na grafitu #B9B3A9. Poměr na str
 - **Kompas zahrady:** detail domu, zahrada na sever / na jih zeleně.
 - **Grafitový pás:** sekce Lokalita na úvodu, velká čísla dojezdů.
 - **Situace:** vizualizace ulice z ptačí perspektivy, pozemky obtažené, čísla v kolečkách (volný bílé se zeleným okrajem, rezervace kámen, prodaný šedé). Na mobilu se celá otočí o 90° a vejde se na šířku, čísla zůstanou vzpřímená, karta domu jede přichycená u spodního okraje a lišta s akcemi zatím uhne.
-- **Formulář:** list řádků jako tabulka výkresu: vlevo popisek, vpravo odpověď na lince, žádné rámečky. Dům a čas se vybírají ťuknutím (vybrané grafitově), prodané domy se nenabízejí, rezervace má tečku. Pole: dům, jméno, telefon, e-mail (nepovinný), kdy, souhlas.
+- **Formulář prohlídky (varianta 3):** vlevo fotka vybraného domu s razítkem údajů (dům, plocha, pozemek, cena), vpravo nadpis „Prohlídka domu N“, jméno, telefon, kdy a tlačítko „Domluvit prohlídku domu N“. Bez vybraného domu je vlevo fotka projektu s fakty a vpravo otevřený výběr domu. Dům se mění odkazem „Vybrat jiný“, kliknutím na Prohlídka v tabulce, kartě nebo mapě. E-mail ani zaškrtávací souhlas nejsou, souhlas je větou pod tlačítkem.
 
 ## Typografie
 Inter (proměnný, optická velikost 14–32, self-hosted, latin + latin-ext). Dvě váhy: 400 a 600. Bez kurzívy, bez verzálek kromě nápisu BLATEC a pečeti loga.

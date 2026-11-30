@@ -14,15 +14,22 @@
   qa('[data-close]').forEach(b => b.addEventListener('click', hide));
   q('[data-menu]').addEventListener('click', () => show(q('#menu')));
   /* visit: every action leads to the form on the same page and carries the house number */
-  const form = q('#visit');
-  const pick = id => { const r = form && id && q(`input[name=house][value="${id}"]`, form); if (r) r.checked = true; };
+  const form = q('#visit'), vis = q('[data-vis]'), VD = vis ? JSON.parse(vis.dataset.vis) : {};
+  /* the visit block follows the chosen house: picture, title block, heading and button */
+  const showH = id => { if (!vis) return; const d = VD[id] || VD[0], im = q('.vis__p img', vis), hr = q('[role=radiogroup][aria-labelledby=l-house]', vis);
+    if (im.getAttribute('src') !== d.s) { im.style.opacity = 0; const n = new Image(); n.srcset = d.ss; n.sizes = im.sizes; n.src = d.s; const sw = () => { im.srcset = d.ss; im.src = d.s; im.alt = d.a; im.style.opacity = ''; }; n.decode ? n.decode().then(sw, sw) : (n.onload = sw); }
+    q('.vtb', vis).innerHTML = d.t.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+    q('#vis-t').textContent = id ? `Prohlídka domu ${id}` : vis.dataset.t0; q('[data-ct]', vis).textContent = id ? `Domluvit prohlídku domu ${id}` : 'Domluvit prohlídku';
+    q('.vis__chg', vis).hidden = !id; if (id) hr.hidden = true; };
+  const pick = id => { const r = form && id && q(`input[name=house][value="${id}"]`, form); if (r) { r.checked = true; showH(id); } };
+  if (form) { qa('input[name=house]', form).forEach(r => r.addEventListener('change', () => { if (r.value) showH(r.value); })); const ch = q('[data-chg]'); ch && ch.addEventListener('click', () => { const hr = q('[role=radiogroup][aria-labelledby=l-house]', form); hr.hidden = false; (q('input[name=house]:checked', hr) || q('input', hr)).focus(); }); }
   document.addEventListener('click', e => { const a = e.target.closest('a[href="#prohlidka"]'); if (!a) return; hide(); pick(a.dataset.house); });
   const m = location.hash.match(/^#dum-(\d+)$/); if (m && form && form.dataset.page === 'kontakt') { pick(m[1]); }
   if (form) {
     const bad = (el, msg) => { const f = el.closest('.f,.agree'); let s = q('small', f); f.classList.toggle('er', !!msg); el.toggleAttribute('aria-invalid', !!msg);
       if (msg) { if (!s) { s = document.createElement('small'); s.id = 'e-' + el.name; f.append(s); el.setAttribute('aria-describedby', s.id); } s.textContent = msg; } else if (s) { s.remove(); el.removeAttribute('aria-describedby'); } return !!msg; };
     form.addEventListener('submit', e => { e.preventDefault(); const v = n => form[n].value.trim();
-      const errs = [['name', v('name').length < 2 && 'Vyplňte jméno'], ['tel', v('tel').replace(/\D/g, '').length < 9 && 'Zadejte telefon, alespoň 9 číslic'], ['email', v('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email')) && 'Zadejte e-mail ve tvaru jmeno@domena.cz'], ['ok', !form.ok.checked && 'Bez souhlasu se vám prodejce nemůže ozvat']].filter(([n, msg]) => bad(form[n], msg));
+      const errs = [['name', v('name').length < 2 && 'Vyplňte jméno'], ['tel', v('tel').replace(/\D/g, '').length < 9 && 'Zadejte telefon, alespoň 9 číslic'],].filter(([n, msg]) => bad(form[n], msg));
       if (errs.length) return form[errs[0][0]].focus();
       /* MÍSTO PRO NAPOJENÍ: sem přijde odeslání na e-mail nebo CRM. Zatím se nikam nic neposílá. */
       const done = q('#done');
