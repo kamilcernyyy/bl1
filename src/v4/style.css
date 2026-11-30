@@ -331,3 +331,10 @@ body{background-image:url(img/zrno.webp);background-size:128px}
 @media(max-width:1000px){.vis{grid-template-columns:minmax(0,1fr)}}
 .vis__chg .lnk{text-decoration:underline;text-underline-offset:4px;font-weight:600}
 @media(max-width:1000px){.vis--k .vis__p{order:2}}
+
+/* hero line above the word: sized so it is exactly as wide as BLATEC (ratio measured on Inter 600), never wraps */
+.word__pre{display:block;font-size:.275em;letter-spacing:-.02em;text-transform:none;line-height:1.2;margin:0 0 .42em .17em;white-space:nowrap}
+.mo .hero .word__pre{animation:up 1s calc(var(--t0) + .1s) var(--ease) both}
+@media(max-width:370px){.stamp dd{font-size:18px}.stamp dt{font-size:12px}.stamp>div{padding:8px 9px 9px}}
+@media(max-width:370px){.word__pre{font-size:.265em}}
+@media(min-width:761px){.hero--b .reel::after{height:calc(min(17.5vw,29svh) * 1.6 + 190px)}}@media(max-width:760px){.hero--b .reel::after{height:68%}}
