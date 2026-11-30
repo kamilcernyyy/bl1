@@ -205,11 +205,7 @@ html.leaving .veil{animation:none;opacity:1;visibility:visible;transition:opacit
 /* ===== BRAND (30. 11.): materials of the houses, the language of a project drawing. Palette from the renders: plaster, stone, larch, graphite, garden. ===== */
 body{background-image:url(img/zrno.webp);background-size:128px}
 .sec--b{background-image:url(img/zrno.webp);background-size:128px}
-/* drawing sheet numbers before each section heading; hidden from assistive tech */
-main{counter-reset:sec}
-h2.n::before{counter-increment:sec;content:counter(sec,decimal-leading-zero);content:counter(sec,decimal-leading-zero) / "";display:block;width:min(100%,200px);margin-bottom:22px;padding-right:0;font-size:14px;font-weight:600;line-height:1;letter-spacing:.06em;color:var(--modrin-t);background:linear-gradient(var(--kamen),var(--kamen)) 32px 50%/calc(100% - 32px) 1px no-repeat}
-.vis h2.n::before{background-image:linear-gradient(var(--grafit),var(--grafit))}
-/* atika: the strong top edge of the flat roofs */
+.vis /* atika: the strong top edge of the flat roofs */
 .card{border-top:5px solid var(--grafit);background:var(--panel)}
 .df{border-top:4px solid var(--grafit)}
 /* crop marks on the main photographs */
@@ -224,8 +220,7 @@ h2.n::before{counter-increment:sec;content:counter(sec,decimal-leading-zero);con
 .stamp dd{order:0;font-size:28px}.stamp dt{font-size:14px}
 /* graphite band */
 .band{background-color:var(--grafit);background-image:none;color:#ECE7DF;--text2:#B9B3A9;--linka:#3D4245}
-.band h2.n::before{color:var(--kamen);background-image:linear-gradient(#54595C,#54595C)}
-.band .kv,.band .nums div,.home .band .split .nums div{border-top-color:#ECE7DF}.band .kv>div{border-color:#3D4245}.band .kv dt,.band .s{color:#B9B3A9}
+.band .band .kv,.band .nums div,.home .band .split .nums div{border-top-color:#ECE7DF}.band .kv>div{border-color:#3D4245}.band .kv dt,.band .s{color:#B9B3A9}
 .band .nums b{font-size:clamp(52px,6.2vw,96px);letter-spacing:-.04em;line-height:1}.home .band .nums b{font-size:clamp(52px,6.2vw,96px);min-width:1.6em}.home .band .split .nums div{padding-block:14px;border-top:1px solid #3D4245}
 .band :focus-visible{outline-color:#fff}.band+section{padding-top:var(--sec)!important}
 /* visit: the form lies on a concrete wall */
@@ -304,3 +299,16 @@ h2.n::before{counter-increment:sec;content:counter(sec,decimal-leading-zero);con
 .fr--end{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 32px;border-bottom:0;padding-top:28px;min-height:0}.fr--end .agree{font-size:15px}.fm .cta{min-width:220px}
 .done{max-width:640px}
 @media(max-width:760px){.fr{grid-template-columns:minmax(0,1fr);gap:0;padding:14px 0 6px;min-height:0}.fr__l{font-size:14px;padding-top:0}.fr__l .s{display:inline;margin-left:6px}.fr input:not([type=radio]):not([type=checkbox]){font-size:18px;padding:4px 0 6px}.fr.f small{grid-column:1;padding-bottom:6px}.pick{margin:6px -10px 4px}.fr--end{grid-template-columns:minmax(0,1fr);padding-top:22px;gap:20px}.fm .cta{width:100%}}
+
+/* ===== footer after v2 (30. 11.): centred site map, three columns between hairlines, the word Blatec cut by the page edge ===== */
+.ft{background:var(--grafit);color:#ECE7DF;padding:0;text-align:center;font-size:16px}
+.ft__n{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px clamp(14px,1.8vw,26px);padding-block:clamp(32px,3.6vw,52px);border-bottom:1px solid #3D4245}
+.ft__n a{font-size:clamp(20px,2vw,30px);letter-spacing:-.01em;line-height:1.3;color:#CFC9BF;padding:4px 0;transition:color .3s,background-size .5s var(--io)}.ft__n a[aria-current]{color:#ECE7DF}.ft__n span{color:var(--kamen)}
+@media(hover:hover){.ft__n a:hover{color:#ECE7DF}}
+.ft .ft__c{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding-block:0;border-top:0;border-bottom:1px solid #3D4245}
+.ft__c>div{display:grid;justify-items:center;align-content:start;gap:6px;padding:clamp(28px,3vw,44px) 14px}.ft__c>div+div{border-left:1px solid #3D4245}
+.ft__c .s{color:var(--kamen);font-size:14px;margin-bottom:4px}.ft__c b{font-size:clamp(21px,1.7vw,26px);font-weight:600;letter-spacing:-.015em;line-height:1.2}.ft__c span:not(.s),.ft__c a{color:#CFC9BF}
+.ft .ft__b{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding-block:22px 0;border-top:0;color:#B9B3A9;font-size:14px}.ft__b b{color:#ECE7DF;font-weight:600}
+.ft__m{overflow:hidden;padding:clamp(20px,3vw,44px) var(--m) 0;font-size:calc((100vw - var(--m) * 2) * .2935);height:calc(.67em + clamp(20px,3vw,44px));line-height:0;text-align:left}
+.ft__m span{display:block;font-weight:600;margin-left:-.065em;text-transform:uppercase;letter-spacing:-.045em;line-height:.74;white-space:nowrap;color:#ECE7DF}
+@media(max-width:760px){.ft{padding-bottom:calc(76px + env(safe-area-inset-bottom))}.ft__n{gap:0 12px;padding-block:28px}.ft__n a{font-size:19px;padding:6px 0}.ft .ft__c{grid-template-columns:minmax(0,1fr)}.ft__c>div+div{border-left:0;border-top:1px solid #3D4245}.ft__c>div{padding:24px 0}.ft .ft__b{flex-direction:column;align-items:center;text-align:center;padding-top:20px}}

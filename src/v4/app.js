@@ -113,7 +113,7 @@
     const cs = getComputedStyle(el); if (parseFloat(cs.borderTopWidth) < .5) return; el.style.setProperty('--lc', cs.borderTopColor); el.style.setProperty('--s', 0); el.classList.add('ln');
     gsap.to(el, { '--s': 1, duration: 1.4, ease: IO, scrollTrigger: { trigger: el, start: 'top 94%', once: true } }); });
   /* rows and lists follow one after another */
-  const ROWS = 'main .kv > div, main .li > *, main .rooms li, main .steps li, main .faq details, main .tri > *, main .tb tbody tr, main .tv li, main .sim > a, main .nums > div, main .ppl > div, main .rea3 article, main .two article, main .fm > *, main .wd > *, main .gal > div, main .mos > .ph, main .scene__t, .ft__t, .ft__c > div';
+  const ROWS = 'main .kv > div, main .li > *, main .rooms li, main .steps li, main .faq details, main .tri > *, main .tb tbody tr, main .tv li, main .sim > a, main .nums > div, main .ppl > div, main .rea3 article, main .two article, main .fm > *, main .wd > *, main .gal > div, main .mos > .ph, main .scene__t, .ft__n, .ft__c > div';
   const R = qa(ROWS).filter(el => below(el) && !el.closest('[hidden]'));
   gsap.set(R, { y: 26, opacity: 0 });
   ScrollTrigger.batch(R, { start: 'top 94%', once: true, onEnter: b => gsap.to(b, { y: 0, opacity: 1, duration: 1, ease: E, stagger: .06, overwrite: true, clearProps: 'transform,opacity' }) });
@@ -124,6 +124,8 @@
   gsap.set(TXu, { y: 30, opacity: 0 });
   ScrollTrigger.batch(TXu, { start: 'top 94%', once: true, onEnter: b => gsap.to(b, { y: 0, opacity: 1, duration: 1.1, ease: E, stagger: .08, overwrite: true, clearProps: 'transform,opacity' }) });
   /* the site plan draws itself like a drawing */
+  /* the footer word rises out of the page edge as you reach the end */
+  const fw = q('.ft__m span'); if (fw) gsap.fromTo(fw, { yPercent: 40 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.ft__m', start: 'top bottom', end: 'bottom bottom', scrub: .6 } });
   qa('.plan').forEach(p => { const run = () => gsap.timeline({ onComplete: () => { p.classList.add('drawn'); gsap.set(qa('.lot, .pin circle, .pin text', p), { clearProps: 'all' }); } })
         .fromTo(qa('.lot', p), { opacity: 0, fillOpacity: 0 }, { opacity: 1, fillOpacity: 1, duration: .6, ease: 'none', stagger: .03 })
         .fromTo(qa('.pin circle, .pin text', p), { opacity: 0 }, { opacity: 1, duration: .45, ease: 'none', stagger: .025 }, .2);

@@ -30,7 +30,6 @@ Doplňkový text #57524B (6,3 : 1 na omítce). Na grafitu #B9B3A9. Poměr na str
 ## Prvky značky
 - **Atika:** silná grafitová hrana nahoře (4–5 px, bez zaoblení) u karty domu v situaci, razítka v úvodu, údajů domu a formuláře. Odkazuje na atiku plochých střech.
 - **Razítko:** fakta v úvodu jako razítko výkresu (domů v ulici, volných, cena od).
-- **Čísla listů:** jen na úvodní stránce, 01–07 před nadpisy sekcí (CSS čítač, skrytý pro čtečky i vyhledávače).
 - **Ořezové značky:** jen u velkých fotek 16 : 9 a u fotky vedle formuláře.
 - **Linkové ikony:** standardy na úvodu (tah 1,3 px, jedna rodina).
 - **Kompas zahrady:** detail domu, zahrada na sever / na jih zeleně.
@@ -96,3 +95,6 @@ Jedna akce, jeden název, jeden styl: hlavička, úvod, každý neprodaný řád
 - **Pauza střídání fotek:** tlačítko není vidět; objeví se jen při ovládání klávesnicí (kvůli přístupnosti, WCAG 2.2.2). Při omezeném pohybu se fotky nestřídají vůbec.
 - **Situace:** v HTML je vložená malá rozmazaná kopie vizualizace (necelý 1 kB), takže mapa je vidět okamžitě; ostrá fotka se přes ni prolne, jakmile se načte. Nákres na prázdné ploše se nikdy neukáže. Čísla na mobilu otáčí skript atributem SVG (spolehlivé i v Safari).
 - **Detail domu:** tlačítko „Prohlédnout interiérové vizualizace“ (u místností v půdorysu a u sekce Interiér) otevře prohlížeč se všemi 20 interiérovými vizualizacemi.
+
+## Patička (30. 11., podle v2)
+Grafitová. Nahoře vycentrovaná mapa webu ve větším písmu s kamennými tečkami, pod ní tři sloupce mezi tenkými linkami (Prodej, Developer, Místo), řádek s copyrightem a podpisem a na konci velké slovo BLATEC oříznuté spodní hranou stránky. Při dojetí na konec stránky se slovo zvedne (GSAP, scrub). Čísla sekcí byla na přání zrušena.
