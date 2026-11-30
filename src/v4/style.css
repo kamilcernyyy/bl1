@@ -130,3 +130,83 @@ h1,h2,h3{font-weight:600;text-wrap:balance}h1{font-size:var(--h1);line-height:1.
 @media(max-width:760px){.home .kit{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:32px}.home .kit>*{font-size:16px;line-height:1.4}.four .tb td[data-l="Užitná plocha"],.four .tb td[data-l=Pozemek] .zd{display:none}.four .tb tbody tr{gap:8px 16px}.four{padding-top:12px}.home .two{gap:32px}.home .kv>div{padding-block:9px}.fbar .chips{gap:6px}.fbar .chips button{padding:0 9px}}
 @media(max-width:760px){.home{--sec:46px}.home .hd{margin-bottom:22px}.home .rea3{gap:28px}.home .more{margin-top:18px}.home .kit>*{padding-block:9px}.home .split{gap:24px}.home .nums div{padding-block:4px!important}}
 @media(max-width:760px){.sit__f{contain:paint}.sit,.vis{overflow:clip}.mbar{height:calc(77px + max(0px,env(safe-area-inset-bottom) - 12px));contain:layout}}
+/* ===== MOTION (30. 11.) — klidně, přesně, krátce. Obsah nikdy nečeká; bez .mo (omezený pohyb, chyba skriptu) je vše hned vidět. ===== */
+:root{--ease:cubic-bezier(.16,1,.3,1);--io:cubic-bezier(.76,0,.24,1);--t0:0s}
+html.intro{--t0:1.05s}
+@keyframes up{from{opacity:0;transform:translateY(28px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{transform:translateY(108%)}}
+@keyframes push{from{transform:scale(1.16)}}
+@keyframes curtain{to{transform:scaleY(0)}}
+@keyframes veilOut{from{opacity:1;visibility:visible}to{opacity:0;visibility:hidden}}
+@keyframes bar{from{transform:scaleX(0)}}
+@keyframes lift{to{clip-path:inset(0 0 100% 0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes menuIn{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes zoomIn{from{opacity:0;transform:scale(.97)}}
+@keyframes barIn{from{transform:translateY(100%)}}
+@keyframes ul{0%{background-size:100% var(--uh);background-position:100% 100%}45%{background-size:0 var(--uh);background-position:100% 100%}55%{background-size:0 var(--uh);background-position:0 100%}100%{background-size:100% var(--uh);background-position:0 100%}}
+/* loading: page veil and the first visit intro */
+.veil{position:fixed;inset:0;z-index:95;background:var(--omitka);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s cubic-bezier(.4,0,.2,1),visibility 0s .3s}
+.mo .veil{animation:veilOut .55s .05s cubic-bezier(.4,0,.2,1) both}
+.mo.intro .veil{animation:none}
+html.leaving .veil{animation:none;opacity:1;visibility:visible;transition:opacity .3s cubic-bezier(.4,0,.2,1)}
+.intro-p{display:none}
+.mo.intro .intro-p{display:grid;position:fixed;inset:0;z-index:96;background:var(--omitka);place-items:center;align-content:center;gap:30px;pointer-events:none;animation:lift .9s var(--t0) var(--io) both}
+.intro-p .seal{width:112px;height:112px;color:var(--grafit);animation:fade .6s both}.intro-p .seal__ring{animation:spin 9s linear infinite}
+.intro-p__l{display:block;width:176px;height:1px;background:var(--linka);overflow:hidden}.intro-p__l i{display:block;height:100%;background:var(--grafit);transform-origin:0 50%;animation:bar .85s .12s var(--io) both}
+/* header */
+.top{transition:transform .6s var(--io),box-shadow .4s}.top.sc{box-shadow:0 1px 0 var(--beton-s)}.top.hid{transform:translateY(-100%)}
+.mo .top{animation:fade .9s calc(var(--t0) + .15s) both}
+/* hero */
+.word__i{display:block}.word__i>span{display:inline-block}
+.mo .hero .word{clip-path:inset(-50% -6% -.14em -6%)}
+.mo .hero .word__i>span{animation:rise 1.25s calc(var(--t0) + .2s + var(--i) * .055s) var(--ease) both}
+.mo .hero .reel img:first-child{animation:push 2.8s var(--t0) var(--ease) backwards}
+.mo .hero .place{animation:up 1s calc(var(--t0) + .6s) var(--ease) both}
+.mo .hero .facts>div{animation:up 1s calc(var(--t0) + .7s) var(--ease) both}.mo .hero .facts>div:nth-child(2){animation-delay:calc(var(--t0) + .78s)}.mo .hero .facts>div:nth-child(3){animation-delay:calc(var(--t0) + .86s)}
+.mo .hero .act>*{animation:up 1s calc(var(--t0) + .95s) var(--ease) both}.mo .hero .act>*+*{animation-delay:calc(var(--t0) + 1.03s)}
+.mo .hero .reel__p{animation:fade .6s calc(var(--t0) + 1.4s) both}
+.facts dd,.sumh dd,.nums b{font-variant-numeric:tabular-nums}
+/* sub-page heads and the first photograph */
+.mo .ph1>*,.mo .dh .crumbs,.mo .dh__t>*,.mo .dh .df>div,.mo .dh .tools,.mo .vis--k .vis__l>*{animation:up 1s .12s var(--ease) both}
+.mo .ph1>:nth-child(2),.mo .dh__t>:nth-child(1),.mo .vis--k .vis__l>:nth-child(2){animation-delay:.2s}.mo .ph1>:nth-child(3),.mo .dh__t>:nth-child(2),.mo .vis--k .vis__l>:nth-child(3){animation-delay:.28s}.mo .ph1>:nth-child(4),.mo .vis--k .vis__l>:nth-child(4){animation-delay:.36s}.mo .ph1>:nth-child(n+5),.mo .vis--k .vis__l>:nth-child(n+5){animation-delay:.44s}
+.mo .dh .df>div:nth-child(1){animation-delay:.3s}.mo .dh .df>div:nth-child(2){animation-delay:.35s}.mo .dh .df>div:nth-child(3){animation-delay:.4s}.mo .dh .df>div:nth-child(4){animation-delay:.45s}.mo .dh .df>div:nth-child(5){animation-delay:.5s}.mo .dh .df>div:nth-child(6){animation-delay:.55s}.mo .dh .tools{animation-delay:.6s}
+.mo .ph--in .ph__b::before{content:"";position:absolute;inset:0;z-index:2;background:var(--omitka);transform-origin:50% 0;animation:curtain 1.3s .25s var(--io) both;pointer-events:none}
+.mo .ph--in .ph__b img{animation:push 2.6s .25s var(--ease) backwards}
+.mo .mbar{animation:barIn .8s calc(var(--t0) + 1s) var(--ease) both}
+/* drawn lines (set by script just before they draw) */
+.ln{position:relative;border-top-color:transparent!important}.ln::after{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--lc,var(--grafit));transform:scaleX(var(--s,1));transform-origin:0 50%;pointer-events:none}
+/* site plan draws itself */
+.plan .road,.plan .lot,.plan .roof{stroke-dasharray:1 0}
+.mo .plan:not(.drawn) .road,.mo .plan:not(.drawn) .lot{stroke-dasharray:1;stroke-dashoffset:1;fill-opacity:0}
+.mo .plan:not(.drawn) .roof,.mo .plan:not(.drawn) .att,.mo .plan:not(.drawn) .ter,.mo .plan:not(.drawn) .cp,.mo .plan:not(.drawn) text,.mo .plan:not(.drawn) .deco{opacity:0}
+.plan .roof,.plan .att,.plan text{transform-box:fill-box;transform-origin:50% 50%}
+.plan .lot{transition:fill .35s}.plan .roof{transition:fill .35s,stroke .35s}.plan .house{cursor:pointer}
+@media(hover:hover){.plan .house:not(.on):hover .lot{fill:#F6F6F4}}
+/* hover: the one action fills from the left, row actions and outlined buttons fill from below */
+.cta{position:relative;isolation:isolate;overflow:hidden}.cta::before{content:"";position:absolute;inset:0;z-index:-1;background:#173A32;transform:scaleX(0);transform-origin:100% 50%;transition:transform .6s var(--io)}
+.row-cta,.btn2,.mbar .tel,.menu__b .tel,.mbar .cta--o{position:relative;isolation:isolate;overflow:hidden;transition:color .4s var(--io),border-color .4s var(--io)}
+.row-cta::before,.btn2::before,.mbar .tel::before,.menu__b .tel::before,.mbar .cta--o::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--grafit);transform:scaleY(0);transform-origin:50% 0;transition:transform .5s var(--io)}.row-cta::before{background:var(--akcent)}
+.row-cta:active::before{transform:scaleY(1)}.row-cta:active{background:none}
+.chips button,.seg button,.rad span,.ib,.tb tbody tr,.x{transition:background-color .3s,color .3s,border-color .3s}
+@media(hover:hover){.cta:hover{background:var(--akcent)}.cta:hover::before{transform:scaleX(1);transform-origin:0 50%}
+ .row-cta:hover{background:none;color:#fff;border-color:var(--akcent)}.btn2:hover,.mbar .tel:hover,.menu__b .tel:hover{background:none;color:#fff}.row-cta:hover::before,.btn2:hover::before,.mbar .tel:hover::before,.menu__b .tel:hover::before{transform:scaleY(1);transform-origin:50% 100%}
+ .chips button:not([aria-pressed=true]):hover,.seg button:not([aria-pressed=true]):hover{background:var(--beton-s)}.rad input:not(:checked)+span:hover{border-color:var(--grafit)}.x:hover{background:rgba(127,127,127,.14)}}
+/* hover: lines under links draw themselves */
+.lnk,.all,.tool,.crumbs a{--uh:1px;text-decoration:none!important;background:linear-gradient(currentColor,currentColor) 0 100%/100% var(--uh) no-repeat;padding-bottom:3px}.all{--uh:2px}
+.nav a:not(.cta),.ft nav a,.ft__c a,.menu__l a{--uh:1px;text-decoration:none!important;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 8px)/0 var(--uh) no-repeat;transition:background-size .5s var(--io)}.menu__l a{--uh:2px}.ft__c a{background-position:0 100%}
+.nav a[aria-current],.menu__l a[aria-current]{background-size:100% var(--uh)}
+@media(hover:hover){.lnk:hover,.all:hover,.tool:hover,.crumbs a:hover{animation:ul .75s var(--io)}.nav a:not(.cta):hover,.ft nav a:hover,.ft__c a:hover,.menu__l a:hover{background-size:100% var(--uh)}}
+/* hover: photographs */
+.ph__b::after{content:"";position:absolute;right:14px;bottom:14px;z-index:3;width:44px;height:44px;background:rgba(238,237,234,.94) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2v12M2 8h12' stroke='%2324292B' stroke-width='1.4'/%3E%3C/svg%3E") 50%/16px no-repeat;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .6s var(--ease);pointer-events:none}
+@media(hover:hover){.ph__b:hover::after{opacity:1;transform:none}.ph__b img{transition:transform 1.4s var(--ease)}.ph__b:hover img{transform:scale(1.035)}.sim img{transition:opacity .4s}.sim a:hover img{opacity:.86}}
+.ph__b:focus-visible::after{opacity:1;transform:none}
+/* overlays */
+.mo .menu.on{animation:menuIn .75s var(--io) both}.mo .menu.on .menu__l a{animation:up .9s .25s var(--ease) both}
+.mo .menu.on .menu__l a:nth-child(2){animation-delay:.29s}.mo .menu.on .menu__l a:nth-child(3){animation-delay:.33s}.mo .menu.on .menu__l a:nth-child(4){animation-delay:.37s}.mo .menu.on .menu__l a:nth-child(5){animation-delay:.41s}.mo .menu.on .menu__l a:nth-child(6){animation-delay:.45s}.mo .menu.on .menu__l a:nth-child(7){animation-delay:.49s}.mo .menu.on .menu__b{animation:up .9s .55s var(--ease) both}
+.mo .lbx.on{animation:fade .35s both}.mo .lbx.on img{animation:zoomIn .8s .05s var(--ease) both}
+.mo .dlg.on{animation:fade .3s both}.mo .dlg.on .dlg__b{animation:up .6s var(--ease) both}
+.mo .faq details[open] .p{animation:up .6s var(--ease) both}.mo .done:not([hidden]),.mo [data-wdone]:not([hidden]){animation:up .8s var(--ease) both}
+.toast{opacity:0;transform:translate(-50%,14px);transition:opacity .3s,transform .5s var(--ease),visibility 0s .5s}.toast.on{opacity:1;transform:translate(-50%,0);transition:opacity .3s,transform .5s var(--ease)}
+.card>img{transition:opacity .45s}

@@ -47,7 +47,25 @@ Inter (proměnný, optická velikost 14–32, self-hosted, latin + latin-ext). D
 Jen pravoúhlé: 16:9, 3:2, 4:3, 4:5. Bez oblouků, stínů a barevných filtrů. Popisek pod fotkou, nikdy v rohu. Pohled shora jen jako situace.
 
 ## Pohyb
-GSAP + ScrollTrigger. Nejvýš 400 ms, jen fotky (měřítko 1,04 → 1) a odezva na akci. Text se nehýbe a nikdy není skrytý. Nativní rolování, bez zámků a čekání. `prefers-reduced-motion` pohyb vypíná.
+Klidný a přesný, jako když se kreslí výkres: krátké pohyby, jedna křivka, nic neskáče. GSAP + ScrollTrigger, načtené s&nbsp;dokumentem (defer). Obsah nikdy nečeká: skrývá se jen to, co je ještě pod okrajem obrazovky, a objeví se, jakmile k&nbsp;němu návštěvník dojede. Bez skriptu, při chybě nebo s&nbsp;`prefers-reduced-motion` je všechno hned vidět (třída `mo` na `<html>` se vůbec nenastaví, nebo ji pojistka po 3,5 s odebere).
+
+| Kde | Co | Délka |
+|---|---|---|
+| první návštěva úvodu v relaci | krémová plocha s pečetí a linkou průběhu, pak se zvedne | 1,05 s + 0,9 s |
+| každá stránka | závoj z omítky odejde; při přechodu na jinou stránku se zase zatáhne | 0,55 s / 0,3 s |
+| úvod | BLATEC vyjede po písmenech z linky, fotka se usadí (1,16 → 1), fakta se odpočítají | 1,25 s, 2,8 s, 1,5 s |
+| střídání fotek v úvodu | každá fotka se pomalu přibližuje (1 → 1,075), měkké prolnutí | 8,5 s, 1,6 s |
+| hlavička | při čtení dolů ustoupí, při posunu nahoru se vrátí | 0,6 s |
+| hlavičky podstránek, první fotka | text vyjede, fotku odkryje opona zespodu | 1 s, 1,3 s |
+| fotky při rolování | čisté odkrytí zespodu, fotka se usadí; velké fotky jemně plují (±4 %) | 1,3–1,8 s |
+| linky tabulek a seznamů | dokreslí se zleva | 1,4 s |
+| řádky, karty, nadpisy | vyjedou o 26–30 px jeden po druhém | 1–1,1 s, odstup 0,06–0,08 s |
+| čísla (14, 10, 8,79…) | odpočítají se, šířka se nemění | 1,3–1,5 s |
+| situace domů | ulice a parcely se dokreslí, střechy se usadí, čísla naskočí | ~2 s |
+| najetí myší | hlavní akce se zalije zleva tmavší zelení, obrysová tlačítka zespodu, linka pod odkazem se překreslí, fotka se přiblíží o 3,5 % a ukáže „+“ | 0,5–0,75 s |
+| menu, galerie, porovnání | menu se rozevře shora a položky vyjedou, ostatní se jemně objeví | 0,3–0,75 s |
+
+Křivky: `cubic-bezier(.16,1,.3,1)` pro vyjetí, `cubic-bezier(.76,0,.24,1)` pro opony a linky. Nikdy nic nepřetéká ani neposouvá obsah (CLS 0).
 
 ## Cesta k prohlídce
 Jedna akce, jeden název, jeden styl: hlavička, úvod, každý neprodaný řádek nabídky, detail, patička, mobilní spodní lišta. U domu nese číslo domu, které se předvyplní. V řádku tabulky zní krátce „Prohlídka“.

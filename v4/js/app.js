@@ -70,17 +70,77 @@ window.BLATEC={"houses":[{"id":1,"type":"patrovy","plot":612,"price":9890000,"st
   qa('[data-wd]').forEach(w => { qa('[data-wt]', w).forEach(b => b.addEventListener('click', () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true')));
     w.addEventListener('submit', e => { e.preventDefault(); const T = qa('[data-wt][aria-pressed=true]', w), em = w.email.value.trim(); if (!T.length) return say('Vyberte, co máme hlídat'); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { say('Zadejte e-mail ve tvaru jmeno@domena.cz'); return w.email.focus(); } if (!w.ok.checked) { say('Potvrďte prosím souhlas se zasíláním'); return w.ok.focus(); }
       q('[data-wm]', w).textContent = `Na ${em} vám napíšeme: ${T.map(t => t.textContent.toLowerCase()).join(', ')}.`; q('[data-wb]', w).hidden = true; q('[data-wdone]', w).hidden = false; }); });
-  /* motion: loaded after the page, photographs only */
-  const js = s => new Promise((r, x) => { const e = document.createElement('script'); e.src = s; e.onload = r; e.onerror = x; document.head.append(e); });
-  const start = () => js('js/gsap.min.js').then(() => js('js/ScrollTrigger.min.js')).then(() => {
-    gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
-    qa('.seal__ring').forEach(r => gsap.to(r, { rotation: 120, transformOrigin: '50% 50%', ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } }));
-    qa('.ph__b img').filter(i => i.getBoundingClientRect().top > innerHeight).forEach(i => gsap.fromTo(i, { scale: 1.04 }, { scale: 1, duration: .4, ease: 'power2.out', scrollTrigger: { trigger: i, start: 'top 92%', once: true } }));
-    const reel = q('.reel'), btn = q('.reel__p'); if (!reel) return; const S = qa('img', reel); let c = 0, run = true, vis = true;
+  /* ---------- motion: architectural, calm, short. GSAP + ScrollTrigger. Content never waits for it. ---------- */
+  window.__bl4 = 1;
+  const mo = root.classList.contains('mo') && window.gsap && window.ScrollTrigger;
+  if (!mo) { root.classList.remove('mo', 'intro'); return; }
+  gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
+  const E = 'power3.out', IO = 'power3.inOut', T0 = root.classList.contains('intro') ? 1.05 : 0, desk = matchMedia('(min-width:761px)').matches;
+  const below = el => el.getBoundingClientRect().top > innerHeight * .94;
+  /* page transitions: a short veil, then the next page lifts it */
+  document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return;
+    const u = new URL(a.href, location.href); if (u.origin !== location.origin || !/\.html$/.test(u.pathname) || u.pathname === location.pathname) return;
+    e.preventDefault(); root.classList.add('leaving'); setTimeout(() => { location.href = u.href; }, 300); });
+  addEventListener('pageshow', e => { if (e.persisted) root.classList.remove('leaving'); });
+  /* header steps aside while reading down, returns on the way up */
+  const top = q('.top'); let ly = scrollY;
+  addEventListener('scroll', () => { const y = scrollY; top.classList.toggle('sc', y > 8);
+    if (y < 300 || y < ly - 4 || open) top.classList.remove('hid'); else if (y > ly + 4) top.classList.add('hid'); ly = y; }, { passive: true });
+  qa('.seal__ring', top).forEach(r => gsap.to(r, { rotation: 120, transformOrigin: '50% 50%', ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } }));
+  /* numbers count up; the box keeps its final width so nothing moves */
+  const count = (el, d = 1.4, delay = 0) => { const t = el.textContent, m = t.match(/^(\d+)(?:,(\d+))?/); if (!m) return; const dec = (m[2] || '').length, end = parseFloat(m[1] + '.' + (m[2] || '0')), rest = t.slice(m[0].length), o = { v: 0 };
+    el.style.display = 'inline-block'; el.style.minWidth = el.getBoundingClientRect().width + 'px';
+    const out = v => v.toFixed(dec).replace('.', ',') + rest; el.textContent = out(0);
+    gsap.to(o, { v: end, duration: d, delay, ease: 'power2.out', onUpdate: () => { el.textContent = out(o.v); }, onComplete: () => { el.textContent = t; } }); };
+  qa('.hero .facts dd').forEach((el, k) => count(el, 1.5, T0 + .75 + k * .08));
+  qa('.ph1 .sumh dd').forEach((el, k) => below(el) || count(el, 1.3, .35 + k * .06));
+  qa('main .nums b, main .sumh dd').filter(below).forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => count(el) }));
+  /* photographs: a clean wipe from below, the picture settles; big ones drift slowly */
+  qa('main .ph__b').forEach(b => { const i = q('img', b), big = desk && b.closest('.c12, .scene, .r169') && !b.closest('.ph--in');
+    if (big) gsap.fromTo(i, { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: b, start: 'top bottom', end: 'bottom top', scrub: true } });
+    if (b.closest('.ph--in') || !below(b)) { if (big) gsap.set(i, { scale: 1.09 }); return; }
+    gsap.set(b, { clipPath: 'inset(100% 0% 0% 0%)' }); gsap.set(i, { scale: big ? 1.26 : 1.18 });
+    ScrollTrigger.create({ trigger: b, start: 'top 90%', once: true, onEnter: () => { gsap.to(b, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'expo.out', clearProps: 'clipPath' });
+      gsap.to(i, { scale: big ? 1.09 : 1, duration: 1.8, ease: 'expo.out', onComplete: () => big || gsap.set(i, { clearProps: 'transform' }) }); } }); });
+  /* lines draw from the left */
+  qa('main .kv, main .li, main .rooms, main .steps, main .faq, main .nums > div, main .tri > *, main .ppl > div, .ft__c, .ft__b').filter(below).forEach(el => {
+    const cs = getComputedStyle(el); if (parseFloat(cs.borderTopWidth) < .5) return; el.style.setProperty('--lc', cs.borderTopColor); el.style.setProperty('--s', 0); el.classList.add('ln');
+    gsap.to(el, { '--s': 1, duration: 1.4, ease: IO, scrollTrigger: { trigger: el, start: 'top 94%', once: true } }); });
+  /* rows and lists follow one after another */
+  const ROWS = 'main .kv > div, main .li > *, main .rooms li, main .steps li, main .faq details, main .tri > *, main .tb tbody tr, main .tv li, main .sim > a, main .nums > div, main .ppl > div, main .rea3 article, main .two article, main .fm > *, main .wd > *, main .gal > div, main .mos > .ph, main .scene__t, .ft__t, .ft__c > div';
+  const R = qa(ROWS).filter(el => below(el) && !el.closest('[hidden]'));
+  gsap.set(R, { y: 26, opacity: 0 });
+  ScrollTrigger.batch(R, { start: 'top 94%', once: true, onEnter: b => gsap.to(b, { y: 0, opacity: 1, duration: 1, ease: E, stagger: .06, overwrite: true, clearProps: 'transform,opacity' }) });
+  /* headings and text that stand alone */
+  const C = '.kv, .li, .rooms, .steps, .faq, .tri, .tb, .tv, .sim, .nums, .ppl, .rea3, .two, .fm, .wd, .gal, .mos, .card, .done, .scene__t, .ph1, .dh, .vis--k .vis__l, [hidden]';
+  const TX = qa('main h2, main h3, main .p, main .lead, main .more, main .links, main .leg, main .fbar, main .split__t > *, main .sit__h > *, main .hd > *, main .st1 > *, main .vis__l > *, main .sit__m, main .card, main .dn').filter(el => below(el) && !(el.parentElement && el.parentElement.closest(C)) && !el.closest('.ph1, .dh, .vis--k .vis__l'));
+  const TXu = TX.filter(el => !TX.some(o => o !== el && o.contains(el)));
+  gsap.set(TXu, { y: 30, opacity: 0 });
+  ScrollTrigger.batch(TXu, { start: 'top 94%', once: true, onEnter: b => gsap.to(b, { y: 0, opacity: 1, duration: 1.1, ease: E, stagger: .08, overwrite: true, clearProps: 'transform,opacity' }) });
+  /* the site plan draws itself like a drawing */
+  qa('.plan').forEach(p => { const run = () => { const tl = gsap.timeline({ onComplete: () => { p.classList.add('drawn'); gsap.set(qa('*', p), { clearProps: 'all' }); } });
+      tl.fromTo(qa('.road', p), { strokeDashoffset: 1, fillOpacity: 0 }, { strokeDashoffset: 0, duration: 1.2, ease: IO })
+        .to(qa('.road', p), { fillOpacity: 1, duration: .6, ease: 'none' }, .6)
+        .fromTo(qa('.lot', p), { strokeDashoffset: 1, fillOpacity: 0 }, { strokeDashoffset: 0, duration: 1, ease: IO, stagger: .05 }, .2)
+        .to(qa('.lot', p), { fillOpacity: 1, duration: .5, ease: 'none', stagger: .05 }, .7)
+        .fromTo(qa('.ter, .cp, .deco', p), { opacity: 0 }, { opacity: 1, duration: .6, stagger: .02 }, .8)
+        .fromTo(qa('.roof, .att', p), { opacity: 0, scale: .82 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.4)', stagger: .04 }, .9)
+        .fromTo(qa('text', p), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .5, ease: E, stagger: .04 }, 1.15); };
+    below(p) ? ScrollTrigger.create({ trigger: p, start: 'top 85%', once: true, onEnter: run }) : gsap.delayedCall(T0 + .3, run); });
+  /* situation card: a quiet change */
+  if (card) { const ci = q('img', card); let first = true;
+    new MutationObserver(() => { if (first) return; gsap.fromTo(qa('.card__b > *', card), { opacity: .25, y: 6 }, { opacity: 1, y: 0, duration: .45, ease: E, stagger: .03, overwrite: true }); }).observe(q('[data-n]', card), { childList: true, characterData: true, subtree: true });
+    new MutationObserver(() => { ci.style.opacity = 0; const show = () => { ci.style.opacity = 1; }; ci.complete ? requestAnimationFrame(show) : ci.addEventListener('load', show, { once: true }); }).observe(ci, { attributes: true, attributeFilter: ['src'] });
+    setTimeout(() => { first = false; }, 50); }
+  /* homepage: five exteriors, each slowly pushes in, soft crossfades */
+  const reel = q('.reel'), btn = q('.reel__p');
+  if (reel) { const S = qa('img', reel); let c = 0, run = true, vis = true, kb = null;
     const load = i => { const im = S[i]; if (im.dataset.srcset) { im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute('data-srcset'); } return im.decode().catch(() => {}); };
-    new IntersectionObserver(e => { vis = e[0].isIntersecting; }).observe(reel); btn.hidden = false; btn.addEventListener('click', () => { run = !run; btn.setAttribute('aria-pressed', !run); btn.setAttribute('aria-label', run ? 'Zastavit střídání fotek' : 'Spustit střídání fotek'); });
-    const next = () => { if (!run || !vis || document.hidden) return gsap.delayedCall(1, next); const n = (c + 1) % S.length; load(n).then(() => { gsap.set(S, { zIndex: 0 }); gsap.set(S[c], { zIndex: 1 }); gsap.set(S[n], { zIndex: 2, opacity: 0 }); gsap.to(S[n], { opacity: 1, duration: .4, ease: 'none', onComplete: () => { gsap.set(S[c], { opacity: 0 }); c = n; gsap.delayedCall(6, next); } }); }); };
-    gsap.delayedCall(6, next);
-  }).catch(() => {});
-  if (!calm) { const later = () => setTimeout(() => (window.requestIdleCallback || setTimeout)(start), 1200); document.readyState === 'complete' ? later() : addEventListener('load', later); }
+    const push = im => { kb && kb.kill(); kb = gsap.fromTo(im, { scale: 1 }, { scale: 1.075, duration: 8.5, ease: 'none' }); };
+    new IntersectionObserver(e => { vis = e[0].isIntersecting; kb && (vis && run ? kb.resume() : kb.pause()); }).observe(reel);
+    btn.hidden = false; btn.addEventListener('click', () => { run = !run; btn.setAttribute('aria-pressed', !run); btn.setAttribute('aria-label', run ? 'Zastavit střídání fotek' : 'Spustit střídání fotek'); kb && (run ? kb.resume() : kb.pause()); });
+    const next = () => { if (!run || !vis || document.hidden) return gsap.delayedCall(1, next); const n = (c + 1) % S.length;
+      load(n).then(() => { gsap.set(S, { zIndex: 0 }); gsap.set(S[c], { zIndex: 1 }); gsap.set(S[n], { zIndex: 2, opacity: 0 }); push(S[n]);
+        gsap.to(S[n], { opacity: 1, duration: 1.6, ease: 'power1.inOut', onComplete: () => { gsap.set(S[c], { opacity: 0 }); c = n; load((n + 1) % S.length); gsap.delayedCall(5, next); } }); }); };
+    gsap.delayedCall(T0 + 2.6, () => push(S[0])); gsap.delayedCall(T0 + 6, next); }
 })();
