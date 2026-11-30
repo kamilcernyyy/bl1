@@ -43,6 +43,10 @@
     /* phones: while the plan is on screen its card is the bottom sheet, the action bar steps aside */
     const sit = q('.sit'); if (sit && window.IntersectionObserver) new IntersectionObserver(e => root.classList.toggle('sit-in', e[0].isIntersecting), { rootMargin: '-35% 0px -35% 0px' }).observe(sit);
   }
+  const hdr = q('.top'), solid = () => hdr.classList.toggle('sc', scrollY > 8); addEventListener('scroll', solid, { passive: true }); solid();
+  /* phones: the plan is turned a quarter; its numbers are turned back with an SVG rotation (CSS transforms on SVG groups are unreliable in Safari) */
+  const mq = matchMedia('(max-width:760px)'), up = () => qa('.pl .pin').forEach(g => { const c = q('circle', g), t = q('text', g); mq.matches ? t.setAttribute('transform', `rotate(-90 ${c.getAttribute('cx')} ${c.getAttribute('cy')})`) : t.removeAttribute('transform'); });
+  up(); mq.addEventListener ? mq.addEventListener('change', up) : mq.addListener(up);
   /* toast, favourites, compare, filters */
   const toast = q('#toast'); let tt; const say = t => { toast.textContent = t; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 3500); };
   qa('[data-pdf]').forEach(b => b.addEventListener('click', () => say(b.dataset.pdf === 'standardy' ? 'PDF se standardy doplníme po dodání podkladů' : `PDF karta domu ${b.dataset.pdf} bude k dispozici po dodání podkladů`)));
@@ -62,8 +66,9 @@
   qa('[data-ft]').forEach(b => b.addEventListener('click', () => { qa('[data-ft]').forEach(x => x.setAttribute('aria-pressed', x === b)); qa('[data-fl]').forEach(x => x.toggleAttribute('hidden', x.dataset.fl !== b.dataset.ft)); }));
   qa('[data-mode]').forEach(b => b.addEventListener('click', () => { qa('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b)); qa('[data-t-row]').forEach(li => { const v = D.travel[li.dataset.tRow][b.dataset.mode]; q('b[data-min]', li).textContent = v == null ? '–' : v; }); }));
   qa('[data-g]').forEach(b => b.addEventListener('click', () => { qa('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b)); qa('[data-tags]').forEach(i => { i.hidden = b.dataset.g !== 'all' && !i.dataset.tags.split(' ').includes(b.dataset.g); }); window.ScrollTrigger && ScrollTrigger.refresh(); }));
-  const lb = q('#lbx'); let L = [], k = 0; const at = i => { k = (i + L.length) % L.length; const b = L[k], im = q('img', lb); im.src = b.dataset.src; im.alt = q('img', b).alt; q('[data-lc]').textContent = b.dataset.cap; q('[data-ln]').textContent = `${k + 1} / ${L.length}`; };
-  qa('[data-zoom]').forEach(b => b.addEventListener('click', () => { L = qa('[data-zoom]').filter(x => x.offsetParent); at(L.indexOf(b)); show(lb); }));
+  const lb = q('#lbx'); let L = [], k = 0; const at = i => { k = (i + L.length) % L.length; const b = L[k], im = q('img', lb); im.src = b.src; im.alt = b.alt; q('[data-lc]').textContent = b.cap; q('[data-ln]').textContent = `${k + 1} / ${L.length}`; };
+  qa('[data-zoom]').forEach(b => b.addEventListener('click', () => { const V = qa('[data-zoom]').filter(x => x.offsetParent); L = V.map(x => ({ src: x.dataset.src, cap: x.dataset.cap, alt: q('img', x).alt })); at(V.indexOf(b)); show(lb); }));
+  qa('[data-int]').forEach(b => b.addEventListener('click', () => { L = JSON.parse(b.dataset.int); at(0); show(lb); }));
   q('[data-lp]').addEventListener('click', () => at(k - 1)); q('[data-lx]').addEventListener('click', () => at(k + 1));
   addEventListener('keydown', e => { if (open !== lb) return; if (e.key === 'ArrowRight') at(k + 1); if (e.key === 'ArrowLeft') at(k - 1); });
   let tx; lb.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true }); lb.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) at(k + (d < 0 ? 1 : -1)); });
@@ -118,12 +123,14 @@
   gsap.set(TXu, { y: 30, opacity: 0 });
   ScrollTrigger.batch(TXu, { start: 'top 94%', once: true, onEnter: b => gsap.to(b, { y: 0, opacity: 1, duration: 1.1, ease: E, stagger: .08, overwrite: true, clearProps: 'transform,opacity' }) });
   /* the site plan draws itself like a drawing */
-  qa('.plan').forEach(p => { const run = () => { const tl = gsap.timeline({ onComplete: () => { p.classList.add('drawn'); gsap.set(qa('*', p), { clearProps: 'all' }); } });
-      tl.fromTo(qa('.aer, .shade', p), { opacity: 0 }, { opacity: 1, duration: 1.1, ease: 'none' })
-        .fromTo(qa('.lot', p), { strokeDashoffset: 1, fillOpacity: 0 }, { strokeDashoffset: 0, duration: 1.1, ease: IO, stagger: .05 }, .3)
-        .to(qa('.lot', p), { fillOpacity: 1, duration: .5, ease: 'none', stagger: .05 }, .9)
-        .fromTo(qa('.pin circle', p), { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.6)', stagger: .045 }, .8)
-        .fromTo(qa('.pin text', p), { opacity: 0 }, { opacity: 1, duration: .4, stagger: .045 }, 1); };
+  qa('.plan').forEach(p => { const box = p.closest('.pl') || p, im = q('.aer', p), pic = new Image(); let seen = false, ready = false;
+    box.classList.add('ld'); pic.src = im.getAttribute('href'); (pic.decode ? pic.decode() : Promise.reject()).catch(() => new Promise(r => { pic.complete ? r() : (pic.onload = pic.onerror = r); })).then(() => { ready = true; go(); });
+    const go = () => { if (!seen || !ready || p.classList.contains('drawn')) return; box.classList.remove('ld');
+      gsap.timeline({ onComplete: () => { p.classList.add('drawn'); gsap.set(qa('*', p), { clearProps: 'all' }); } })
+        .fromTo(qa('.aer, .shade', p), { opacity: 0 }, { opacity: 1, duration: .7, ease: 'power1.out' })
+        .fromTo(qa('.lot', p), { opacity: 0, fillOpacity: 0 }, { opacity: 1, fillOpacity: 1, duration: .6, ease: 'none', stagger: .03 }, .35)
+        .fromTo(qa('.pin circle, .pin text', p), { opacity: 0 }, { opacity: 1, duration: .45, ease: 'none', stagger: .025 }, .5); };
+    const run = () => { seen = true; go(); };
     below(p) ? ScrollTrigger.create({ trigger: p.closest('.pl') || p, start: 'top 85%', once: true, onEnter: run }) : gsap.delayedCall(T0 + .3, run); });
   /* situation card: a quiet change */
   if (card) { const ci = q('img', card); let first = true;

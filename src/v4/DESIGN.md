@@ -91,3 +91,9 @@ Jedna akce, jeden název, jeden styl: hlavička, úvod, každý neprodaný řád
 - **Úvod na počítači:** fotka je hlavní plocha, nápis BLATEC a „u Olomouce“ v omítce leží přes její spodní část na grafitovém závoji. Kontrast se měří proti nejsvětlejšímu místu pod písmem na všech fotkách střídání.
 - **Půdorys:** linie 1,5 px grafit, podklad omítka, bez bílé plochy, vždy s popiskem, dokud je ilustrační.
 - **Úvodní stránka:** každá fotka nejvýš jednou.
+
+## Úpravy 30. 11. odpoledne
+- **Úvod:** fotka jde až k hornímu okraji, hlavička leží na fotce (světlé písmo, jemný přechod nahoře) a po prvním posunu stránky dostane omítkovou plochu. Na mobilu leží nápis BLATEC na fotce stejně jako na počítači.
+- **Pauza střídání fotek:** tlačítko není vidět; objeví se jen při ovládání klávesnicí (kvůli přístupnosti, WCAG 2.2.2). Při omezeném pohybu se fotky nestřídají vůbec.
+- **Situace:** dokud se nenačte vizualizace, je vidět jen grafitová plocha s tenkou linkou a textem „Načítám situaci“. Pak se objeví fotka, pozemky a čísla. Čísla na mobilu otáčí skript atributem SVG (spolehlivé i v Safari).
+- **Detail domu:** tlačítko „Prohlédnout interiérové vizualizace“ (u místností v půdorysu a u sekce Interiér) otevře prohlížeč se všemi 20 interiérovými vizualizacemi.

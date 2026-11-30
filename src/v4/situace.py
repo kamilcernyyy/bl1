@@ -31,6 +31,6 @@ def plan(houses, status, price, hl=None, small=False):
     for i, n in enumerate(ORDER):
         h = by[n]; x, y, w, d = ROOF[i]; cx, cy = x + w / 2, y + d / 2; on = " on" if hl == n else ""
         a = "" if hl else f' tabindex="0" role="button" aria-pressed="false" aria-label="Dům {n}, {status[h["status"]]}, {price(h).replace("&nbsp;", " ")}"'
-        s += (f'<g class="house h--{h["status"]}{on}" data-id="{n}"{a}><polygon class="lot" pathLength="1" points="{LOT[i]}"/>'
+        s += (f'<g class="house h--{h["status"]}{on}" data-id="{n}"{a}><polygon class="lot" points="{LOT[i]}"/>'
               f'<g class="pin"><circle cx="{cx:g}" cy="{cy:g}" r="22"/><text x="{cx:g}" y="{cy + 8:g}">{n}</text></g></g>')
     return s + "</svg>"
