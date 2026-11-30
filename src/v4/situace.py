@@ -1,4 +1,4 @@
-"""Site plan traced from v2/img/aerial-1600.webp (coordinates are pixels of that picture).
+"""Site plan traced from v2/img/aerial-1600.webp, drawn over that same picture (coordinates are pixels of that picture).
 
 ORDER assigns house numbers to the traced footprints, walking along the street. The picture carries no numbers, so
 the order is an assumption: each number sits on a footprint of its own type (two-storey = half of a twin house).
@@ -21,17 +21,16 @@ ROAD = "M20 60H82L94 730 104 741 150 746 207 746 280 736 358 722 457 700 546 687
 
 
 def plan(houses, status, price, hl=None, small=False):
+    """Variant 2 (30. 11.): the aerial visualisation is the plan; lots are outlined over it, each house has a numbered pin.
+    On phones CSS turns the whole drawing a quarter turn so it fits the width; the numbers turn back upright."""
     by = {h["id"]: h for h in houses}
     for n, k in zip(ORDER, KIND):
         assert by[n]["type"] == {"p": "patrovy", "z": "prizemni"}[k], n
-    r = lambda b, c: f'<rect class="{c}" x="{b[0]}" y="{b[1]}" width="{b[2]}" height="{b[3]}"/>'
-    s = (f'<svg class="plan" viewBox="14 56 1312 790" role="{"img" if hl else "group"}" aria-label="Situace domů, ilustrační{f": dům {hl}" if hl else ""}">'
-         f'<defs><pattern id="sr" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#D6D7D4"/><path d="M0 0V9" stroke="#85898A" stroke-width="5"/></pattern></defs><path class="road" pathLength="1" d="{ROAD}"/>')
+    s = (f'<svg class="plan" viewBox="14 56 1312 790" role="{"img" if hl else "group"}" aria-label="Situace domů nad vizualizací ulice, ilustrační{f": dům {hl}" if hl else ""}">'
+         '<image class="aer" href="img/aerial-1600.webp" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/><rect class="shade" x="0" y="0" width="1600" height="900"/>')
     for i, n in enumerate(ORDER):
-        h = by[n]; x, y, w, d = ROOF[i]; on = " on" if hl == n else ""
+        h = by[n]; x, y, w, d = ROOF[i]; cx, cy = x + w / 2, y + d / 2; on = " on" if hl == n else ""
         a = "" if hl else f' tabindex="0" role="button" aria-pressed="false" aria-label="Dům {n}, {status[h["status"]]}, {price(h).replace("&nbsp;", " ")}"'
-        s += (f'<g class="house h--{h["status"]}{on}" data-id="{n}"{a}><polygon class="lot" pathLength="1" points="{LOT[i]}"/>{r(TERRACE[i], "ter")}{r(CARPORT[i], "cp")}'
-              f'<rect class="roof" pathLength="1" x="{x}" y="{y}" width="{w}" height="{d}"/><rect class="att" x="{x + 5}" y="{y + 5}" width="{w - 10}" height="{d - 10}"/>'
-              f'<rect class="lab" x="{x + w / 2 - 19}" y="{y + d / 2 - 17}" width="38" height="34"/><text x="{x + w / 2}" y="{y + d / 2 + 9}">{n}</text></g>')
-    s += '<g class="deco" aria-hidden="true">' + "".join(r(b, "pool") for b in POOL) + "".join(f'<circle cx="{x}" cy="{y}" r="{q}"/>' for x, y, q in TREE) + "".join(f'<circle cx="{x}" cy="{y}" r="12"/>' for x, y in STREET) + "</g>"
+        s += (f'<g class="house h--{h["status"]}{on}" data-id="{n}"{a}><polygon class="lot" pathLength="1" points="{LOT[i]}"/>'
+              f'<g class="pin"><circle cx="{cx:g}" cy="{cy:g}" r="22"/><text x="{cx:g}" y="{cy + 8:g}">{n}</text></g></g>')
     return s + "</svg>"

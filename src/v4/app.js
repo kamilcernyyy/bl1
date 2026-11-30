@@ -14,8 +14,8 @@
   qa('[data-close]').forEach(b => b.addEventListener('click', hide));
   q('[data-menu]').addEventListener('click', () => show(q('#menu')));
   /* visit: every action leads to the form on the same page and carries the house number */
-  const form = q('#visit'), sel = form && form.house;
-  const pick = id => { if (sel && id && [...sel.options].some(o => o.value === String(id))) sel.value = id; };
+  const form = q('#visit');
+  const pick = id => { const r = form && id && q(`input[name=house][value="${id}"]`, form); if (r) r.checked = true; };
   document.addEventListener('click', e => { const a = e.target.closest('a[href="#prohlidka"]'); if (!a) return; hide(); pick(a.dataset.house); });
   const m = location.hash.match(/^#dum-(\d+)$/); if (m && form && form.dataset.page === 'kontakt') { pick(m[1]); }
   if (form) {
@@ -39,8 +39,9 @@
       const s = q('[data-st]', card); s.className = 'st st--' + h.status; s.textContent = ST[h.status]; const b = q('.cta', card); b.hidden = h.status === 'prodany'; b.dataset.house = id; b.textContent = 'Domluvit prohlídku domu ' + id; q('.lnk', card).href = `dum-${id}.html`; };
     qa('.sit .house').forEach(g => { const id = g.dataset.id; g.addEventListener('mouseenter', () => touch || go(id)); g.addEventListener('focus', () => go(id)); g.addEventListener('click', () => go(id)); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (q('.cta:not([hidden])', card) || q('.lnk', card)).focus(); } }); });
     go(q('.cta', card).dataset.house);
-    const fr = q('.sit__f'); if (fr.scrollWidth <= fr.clientWidth) fr.removeAttribute('tabindex');
     qa('.tb tbody tr').forEach(r => r.addEventListener('mouseenter', () => touch || go(r.dataset.id)));
+    /* phones: while the plan is on screen its card is the bottom sheet, the action bar steps aside */
+    const sit = q('.sit'); if (sit && window.IntersectionObserver) new IntersectionObserver(e => root.classList.toggle('sit-in', e[0].isIntersecting), { rootMargin: '-35% 0px -35% 0px' }).observe(sit);
   }
   /* toast, favourites, compare, filters */
   const toast = q('#toast'); let tt; const say = t => { toast.textContent = t; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 3500); };
@@ -112,20 +113,18 @@
   ScrollTrigger.batch(R, { start: 'top 94%', once: true, onEnter: b => gsap.to(b, { y: 0, opacity: 1, duration: 1, ease: E, stagger: .06, overwrite: true, clearProps: 'transform,opacity' }) });
   /* headings and text that stand alone */
   const C = '.kv, .li, .rooms, .steps, .faq, .tri, .tb, .tv, .sim, .nums, .ppl, .rea3, .two, .fm, .wd, .gal, .mos, .card, .done, .scene__t, .ph1, .dh, .vis--k .vis__l, [hidden]';
-  const TX = qa('main h2, main h3, main .p, main .lead, main .more, main .links, main .leg, main .fbar, main .split__t > *, main .sit__h > *, main .hd > *, main .st1 > *, main .vis__l > *, main .sit__m, main .card, main .dn').filter(el => below(el) && !(el.parentElement && el.parentElement.closest(C)) && !el.closest('.ph1, .dh, .vis--k .vis__l'));
+  const TX = qa('main h2, main h3, main .p, main .lead, main .more, main .links, main .leg, main .fbar, main .split__t > *, main .sit__h > *, main .hd > *, main .st1 > *, main .vis__l > *, main .sit__m, main .dn').filter(el => below(el) && !(el.parentElement && el.parentElement.closest(C)) && !el.closest('.ph1, .dh, .vis--k .vis__l'));
   const TXu = TX.filter(el => !TX.some(o => o !== el && o.contains(el)));
   gsap.set(TXu, { y: 30, opacity: 0 });
   ScrollTrigger.batch(TXu, { start: 'top 94%', once: true, onEnter: b => gsap.to(b, { y: 0, opacity: 1, duration: 1.1, ease: E, stagger: .08, overwrite: true, clearProps: 'transform,opacity' }) });
   /* the site plan draws itself like a drawing */
   qa('.plan').forEach(p => { const run = () => { const tl = gsap.timeline({ onComplete: () => { p.classList.add('drawn'); gsap.set(qa('*', p), { clearProps: 'all' }); } });
-      tl.fromTo(qa('.road', p), { strokeDashoffset: 1, fillOpacity: 0 }, { strokeDashoffset: 0, duration: 1.2, ease: IO })
-        .to(qa('.road', p), { fillOpacity: 1, duration: .6, ease: 'none' }, .6)
-        .fromTo(qa('.lot', p), { strokeDashoffset: 1, fillOpacity: 0 }, { strokeDashoffset: 0, duration: 1, ease: IO, stagger: .05 }, .2)
-        .to(qa('.lot', p), { fillOpacity: 1, duration: .5, ease: 'none', stagger: .05 }, .7)
-        .fromTo(qa('.ter, .cp, .deco', p), { opacity: 0 }, { opacity: 1, duration: .6, stagger: .02 }, .8)
-        .fromTo(qa('.roof, .att', p), { opacity: 0, scale: .82 }, { opacity: 1, scale: 1, duration: .7, ease: 'back.out(1.4)', stagger: .04 }, .9)
-        .fromTo(qa('text', p), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .5, ease: E, stagger: .04 }, 1.15); };
-    below(p) ? ScrollTrigger.create({ trigger: p, start: 'top 85%', once: true, onEnter: run }) : gsap.delayedCall(T0 + .3, run); });
+      tl.fromTo(qa('.aer, .shade', p), { opacity: 0 }, { opacity: 1, duration: 1.1, ease: 'none' })
+        .fromTo(qa('.lot', p), { strokeDashoffset: 1, fillOpacity: 0 }, { strokeDashoffset: 0, duration: 1.1, ease: IO, stagger: .05 }, .3)
+        .to(qa('.lot', p), { fillOpacity: 1, duration: .5, ease: 'none', stagger: .05 }, .9)
+        .fromTo(qa('.pin circle', p), { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .6, ease: 'back.out(1.6)', stagger: .045 }, .8)
+        .fromTo(qa('.pin text', p), { opacity: 0 }, { opacity: 1, duration: .4, stagger: .045 }, 1); };
+    below(p) ? ScrollTrigger.create({ trigger: p.closest('.pl') || p, start: 'top 85%', once: true, onEnter: run }) : gsap.delayedCall(T0 + .3, run); });
   /* situation card: a quiet change */
   if (card) { const ci = q('img', card); let first = true;
     new MutationObserver(() => { if (first) return; gsap.fromTo(qa('.card__b > *', card), { opacity: .25, y: 6 }, { opacity: 1, y: 0, duration: .45, ease: E, stagger: .03, overwrite: true }); }).observe(q('[data-n]', card), { childList: true, characterData: true, subtree: true });

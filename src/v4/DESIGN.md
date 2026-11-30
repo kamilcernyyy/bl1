@@ -14,17 +14,30 @@ Web má působit jako dobře vysázený stavební výkres: klid, přesnost, jasn
 
 Nepřebíráme: patky a kurzívu (Jurská, Elyse, TREF, Mejuma), tmavé celé stránky (Jurská, Elyse, TREF), mraky a text dokreslovaný rolováním (FIND), karusely (Jurská, Apple), zaoblené karty (Apple). Z TREF nebereme nic navíc.
 
-## Paleta
+## Paleta (30. 11.: barvy odečtené z vizualizací domů)
 | Token | Hex | Materiál | Použití |
 |---|---|---|---|
-| `--omitka` | #EEEDEA | hladká omítka | základní plocha, hlavička |
-| `--beton-s` | #D6D7D4 | světlý beton | druhá plocha, linky |
-| `--beton-t` | #85898A | tmavší beton | prodané domy, hranice polí |
-| `--drevo` | #A99D8E | šedé dřevo lamel | jen plocha: lamely, rezervace, zvýraznění řádku |
-| `--grafit` | #24292B | rámy oken | text, nápis, volné domy |
-| `--akcent` | #285C50 | zeleň zahrad | jen hlavní akce „Domluvit prohlídku“ a právě vybraný dům |
+| `--omitka` | #ECE7DF | omítka fasády | základní plocha, hlavička, jemné zrno (`img/zrno.webp`) |
+| `--beton-s` | #E2DBD0 | omítka ve stínu | druhá plocha, řádek tabulky |
+| `--beton` | #D6D1C8 | pohledový beton | jen sekce prohlídky (spáry, otvory po sponách, `img/beton.webp`) |
+| `--kamen` | #B9A78F | kámen, dlažba | stav rezervace, linky u čísel sekcí |
+| `--modrin` | #8A5A3B | modřínový obklad | jen detail: tečka rezervace v čipech; text čísla sekce #7A4E31 |
+| `--grafit` | #1F2224 | rámy oken | text, atika, pás lokality, situace, patička |
+| `--akcent` | #3F5236 | trávník zahrad | jen hlavní akce „Domluvit prohlídku“, vybraný dům, stav volný |
+| `--panel` | #F4F0EA | světlá omítka | karta domu, formulář, razítko |
 
-Doplňkový text: grafit 78 % na omítce (#51565A). Hlavní tlačítko má na celém webu jednu barvu a leží vždy na omítce nebo světlém betonu, nikdy na fotce nebo grafitu. Vedlejší akce jsou textové odkazy s podtržením.
+Doplňkový text #57524B (6,3 : 1 na omítce). Na grafitu #B9B3A9. Poměr na stránce zhruba 80 % omítka a kámen, 15 % grafit, 5 % zelená.
+
+## Prvky značky
+- **Atika:** silná grafitová hrana nahoře (4–5 px, bez zaoblení) u karty domu v situaci, razítka v úvodu, údajů domu a formuláře. Odkazuje na atiku plochých střech.
+- **Razítko:** fakta v úvodu jako razítko výkresu (domů v ulici, volných, cena od).
+- **Čísla listů:** jen na úvodní stránce, 01–07 před nadpisy sekcí (CSS čítač, skrytý pro čtečky i vyhledávače).
+- **Ořezové značky:** jen u velkých fotek 16 : 9 a u fotky vedle formuláře.
+- **Linkové ikony:** standardy na úvodu (tah 1,3 px, jedna rodina).
+- **Kompas zahrady:** detail domu, zahrada na sever / na jih zeleně.
+- **Grafitový pás:** sekce Lokalita na úvodu, velká čísla dojezdů.
+- **Situace:** vizualizace ulice z ptačí perspektivy, pozemky obtažené, čísla v kolečkách (volný bílé se zeleným okrajem, rezervace kámen, prodaný šedé). Na mobilu se celá otočí o 90° a vejde se na šířku, čísla zůstanou vzpřímená, karta domu jede přichycená u spodního okraje a lišta s akcemi zatím uhne.
+- **Formulář:** výběr domu čipy (prodané nejsou nabízené, rezervace s tečkou).
 
 ## Typografie
 Inter (proměnný, optická velikost 14–32, self-hosted, latin + latin-ext). Dvě váhy: 400 a 600. Bez kurzívy, bez verzálek kromě nápisu BLATEC a pečeti loga.
