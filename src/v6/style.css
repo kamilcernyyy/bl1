@@ -260,7 +260,7 @@ body{background-image:url(img/zrno.webp);background-size:128px}
 .split .pl{margin-inline:calc(var(--m) * -1);width:calc(100% + var(--m) * 2)}
 }
 @media(max-width:760px){.card dl>div:nth-child(3) dd::before{content:"pozemek ";content:"pozemek " / ""}}
-@media(max-width:760px){.mbar{transition:transform .5s var(--io)}.sit-in .mbar{transform:translateY(110%)}}
+
 
 /* ===== 30. 11. odpoledne: hero to the top edge, plan waits for its photograph, interior button ===== */
 /* homepage header lies over the photograph until the page moves */
@@ -547,3 +547,11 @@ h1{letter-spacing:-.02em}h2{letter-spacing:-.02em;line-height:1.15}h3{letter-spa
 .nf{padding-top:56px}
 }
 @media(max-width:760px){.nh__a{display:grid;grid-template-columns:1fr}.nh__a .nb{width:100%;font-size:16px}}
+
+/* ===== v6 revize 2: menu on the right, no duplicate buttons ===== */
+.mbar{transition:translate .5s var(--io)}
+.cta-in .mbar{translate:0 115%}
+.nav .cta--s{transition:opacity .35s,visibility .35s,background-color .25s,color .25s}
+@media(min-width:761px){.cta-top .top .cta--s{opacity:0;visibility:hidden}}
+@media(max-width:1100px){.nav{flex:0 0 auto;margin-left:auto;justify-content:flex-end;gap:16px}.nav .opt:first-child{margin-left:0}.burger{margin-right:-10px}}
+

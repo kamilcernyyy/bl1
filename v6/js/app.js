@@ -48,7 +48,6 @@ window.BLATEC={"houses":[{"id":1,"type":"patrovy","plot":612,"price":9890000,"st
     go(q('.cta', card).dataset.house);
     
     /* phones: while the plan is on screen its card is the bottom sheet, the action bar steps aside */
-    const sit = q('.sit'); if (sit && window.IntersectionObserver) new IntersectionObserver(e => root.classList.toggle('sit-in', e[0].isIntersecting), { rootMargin: '-35% 0px -35% 0px' }).observe(sit);
   }
   const hdr = q('.top'), solid = () => hdr.classList.toggle('sc', scrollY > 8); addEventListener('scroll', solid, { passive: true }); solid();
   /* phones: the plan is turned a quarter; its numbers are turned back with an SVG rotation (CSS transforms on SVG groups are unreliable in Safari) */
@@ -59,6 +58,15 @@ window.BLATEC={"houses":[{"id":1,"type":"patrovy","plot":612,"price":9890000,"st
     B.forEach((b, k) => { b.addEventListener('click', () => sel(k)); b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const n = (k + d + B.length) % B.length; sel(n); B[n].focus(); } }); }); });
   /* the map is there at once as a small blurred copy; the sharp photograph fades in over it as soon as it is decoded */
   qa('.plan').forEach(p => { const pic = new Image(), ok = () => p.classList.add('ok'); pic.src = q('.aer', p).getAttribute('href'); (pic.decode ? pic.decode() : Promise.reject()).then(ok, () => { pic.complete ? ok() : (pic.onload = pic.onerror = ok); }); });
+  /* never two identical calls to action on screen: while a block with its own „Domluvit prohlídku“ is in view,
+     the phone action bar slides away and the header button steps back */
+  if (window.IntersectionObserver) {
+    const watch = (sel, cls, margin) => { const els = qa(sel); if (!els.length) return; const on = new Set();
+      const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? on.add(e.target) : on.delete(e.target)); root.classList.toggle(cls, on.size > 0); }, { rootMargin: margin });
+      els.forEach(el => io.observe(el)); };
+    watch('.nh__a, .dh__a, .sit, .vis, .menu__b, .ph1 .act, .hero .act', 'cta-in', '0px 0px -60px 0px');
+    watch('.nh__a, .dh__a, .vis__f .cta, .card .cta', 'cta-top', '-80px 0px 0px 0px');
+  }
   /* toast, favourites, compare, filters */
   const toast = q('#toast'); let tt; const say = t => { toast.textContent = t; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 3500); };
   qa('[data-pdf]').forEach(b => b.addEventListener('click', () => say(b.dataset.pdf === 'standardy' ? 'PDF se standardy doplníme po dodání podkladů' : `PDF karta domu ${b.dataset.pdf} bude k dispozici po dodání podkladů`)));
