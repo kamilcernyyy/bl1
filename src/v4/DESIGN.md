@@ -98,3 +98,7 @@ Jedna akce, jeden název, jeden styl: hlavička, úvod, každý neprodaný řád
 
 ## Patička (30. 11., podle v2)
 Grafitová. Nahoře vycentrovaná mapa webu ve větším písmu s kamennými tečkami, pod ní tři sloupce mezi tenkými linkami (Prodej, Developer, Místo), řádek s copyrightem a podpisem a na konci velké slovo BLATEC oříznuté spodní hranou stránky. Při dojetí na konec stránky se slovo zvedne (GSAP, scrub). Čísla sekcí byla na přání zrušena.
+
+## Úvod a situace (30. 11. odpoledne)
+- **Věta nad BLATEC:** „14 rodinných domů k prodeji“, velikost 0,275 em slova (u ≤ 370 px 0,265 em), takže je přesně tak široká jako BLATEC a nikdy se nezalomí. Ověřeno na šířkách 320–1920 px.
+- **Situace – reflektor:** všechno kromě volných a rezervovaných pozemků je ztmavené (maska SVG). Volné pozemky mají bílý obrys, rezervace kamennou plochu s čárkovaným okrajem, prodané domy splývají s tmou. Vybraný dům je zelený s bílou hranou 5 px. Cenovky v mapě nejsou.

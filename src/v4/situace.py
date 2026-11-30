@@ -30,7 +30,11 @@ def plan(houses, status, price, hl=None, small=False):
         assert by[n]["type"] == {"p": "patrovy", "z": "prizemni"}[k], n
     s = (f'<svg class="plan" viewBox="14 56 1312 790" role="{"img" if hl else "group"}" aria-label="Situace domů nad vizualizací ulice, ilustrační{f": dům {hl}" if hl else ""}">'
          f'<filter id="lqb" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation="14" edgeMode="duplicate"/></filter><image class="lq" href="{LQ}" x="-30" y="-30" width="1660" height="960" preserveAspectRatio="none" filter="url(#lqb)"/>'
-         '<image class="aer" href="img/aerial-1600.webp" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/><rect class="shade" x="0" y="0" width="1600" height="900"/>')
+         '<image class="aer" href="img/aerial-1600.webp" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/><rect class="shade" x="0" y="0" width="1600" height="900"/>'
+         # everything except the free and reserved lots goes darker, so the eye lands on what can still be bought
+         '<mask id="spm"><rect x="0" y="0" width="1600" height="900" fill="#fff"/>'
+         + "".join(f'<polygon points="{LOT[i]}" fill="#000"/>' for i, n in enumerate(ORDER) if by[n]["status"] != "prodany")
+         + '</mask><rect class="spot" x="0" y="0" width="1600" height="900" mask="url(#spm)"/>')
     for i, n in enumerate(ORDER):
         h = by[n]; x, y, w, d = ROOF[i]; cx, cy = x + w / 2, y + d / 2; on = " on" if hl == n else ""
         a = "" if hl else f' tabindex="0" role="button" aria-pressed="false" aria-label="Dům {n}, {status[h["status"]]}, {price(h).replace("&nbsp;", " ")}"'

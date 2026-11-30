@@ -338,3 +338,14 @@ body{background-image:url(img/zrno.webp);background-size:128px}
 @media(max-width:370px){.stamp dd{font-size:18px}.stamp dt{font-size:12px}.stamp>div{padding:8px 9px 9px}}
 @media(max-width:370px){.word__pre{font-size:.265em}}
 @media(min-width:761px){.hero--b .reel::after{height:calc(min(17.5vw,29svh) * 1.6 + 190px)}}@media(max-width:760px){.hero--b .reel::after{height:68%}}
+
+/* ===== site plan: spotlight on what is still for sale (30. 11., varianta 2 bez cenovek) ===== */
+.plan .shade{opacity:.1}.plan .spot{fill:#14171A;opacity:.62;pointer-events:none}
+.plan .lot{fill:#fff;fill-opacity:0;stroke:#fff;stroke-opacity:1;stroke-width:2.4;stroke-linejoin:round}
+.plan .h--rezervace .lot{fill:#B9A78F;fill-opacity:.4;stroke:#E8DCC8;stroke-dasharray:10 6}
+.plan .h--prodany .lot{fill:none;stroke:#fff;stroke-opacity:.22;stroke-width:1.2;stroke-dasharray:none}
+.plan .house.on .lot{fill:var(--akcent);fill-opacity:.55;stroke:#fff;stroke-width:5;stroke-dasharray:none}
+.plan .h--prodany .pin circle{fill:#3A3D40;stroke:#7A7670;stroke-width:1.5}.plan .h--prodany .pin text{fill:#9A958E}
+@media(hover:hover){.plan .h--volny:not(.on):hover .lot{fill:#fff;fill-opacity:.16}.plan .h--rezervace:not(.on):hover .lot{fill-opacity:.55}}
+.plan .pin circle{r:24px}.pl .pin circle{r:25px}
+.sit .leg .st--prodany::before{background:#3A3D40;box-shadow:0 0 0 1px #7A7670}
