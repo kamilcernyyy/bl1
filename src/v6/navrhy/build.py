@@ -1,0 +1,124 @@
+"""Phase 2 drafts: 3 heroes, 2 offer pages. Facts come from the shared data block, nothing is typed in by hand."""
+import os, re, sys, json
+H = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(H, '..', '..', '..'))
+main = open(os.path.join(ROOT, 'src', 'build.py'), encoding='utf-8').read()
+av = sys.argv; sys.argv = [av[0], 'repo']; D = {'__file__': os.path.join(ROOT, 'src', 'build.py')}
+exec(main[:main.index('G_MARK =')], D); exec(main[main.index('_ONE = re.compile'):main.index('NAV = [')], D); sys.argv = av
+HOUSES, GEO, STATUS = D['HOUSES'], D['GEO'], D['STATUS']
+v2 = open(os.path.join(ROOT, 'v2', 'index.html'), encoding='utf-8').read()
+EMB = re.search(r'<svg class="emblem".*?</svg>', v2, re.S).group(0)
+money = lambda p: f'{p:,}'.replace(',', '&nbsp;') + '&nbsp;Kč'
+price = lambda h: 'Prodáno' if h['status'] == 'prodany' else money(h['price']) if h['price'] else 'Na dotaz'
+area = lambda h: str(h['area']).replace('.', ',') + '&nbsp;m²'
+free = [h for h in HOUSES if h['status'] == 'volny']; n = lambda **k: sum(all(h[a] == b for a, b in k.items()) for h in HOUSES)
+minp = f"{min(h['price'] for h in HOUSES if h['price'] and h['status'] != 'prodany')/1e6:.2f}".replace('.', ',')
+ALT = {k: re.search(r'img/%s-\d+\.webp"[^>]*?alt="([^"]+)"' % k, v2).group(1) for k in ('entry', 'hero', 'bungalow', 'street', 'terasa', 'carport', 'bazen')}
+def img(k, cls='', eager=True, sizes='100vw'):
+    ws = sorted(int(m) for f in os.listdir(os.path.join(ROOT, 'v2', 'img')) for m in re.findall(r'^%s-(\d+)\.webp$' % k, f))
+    return f'<img class="{cls}" src="../../../v2/img/{k}-{ws[-1]}.webp" srcset="' + ', '.join(f'../../../v2/img/{k}-{w}.webp {w}w' for w in ws) + f'" sizes="{sizes}" width="1600" height="900" alt="{ALT[k]}"' + ('' if eager else ' loading="lazy"') + '>'
+CSS = '''
+@font-face{font-family:Inter;font-weight:400 600;font-display:swap;src:url(../fonts/inter-cz-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Inter;font-weight:400 600;font-display:swap;src:url(../fonts/inter-cz-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:"Archivo X";font-weight:600;src:url(../fonts/archivo-x-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Archivo X";font-weight:600;src:url(../fonts/archivo-x-latin-ext-600.woff2) format("woff2");unicode-range:U+0100-02BA}
+:root{--omitka:#EEEDEA;--beton-s:#D6D7D4;--beton-t:#85898A;--drevo:#B9A48C;--grafit:#24292B;--akcent:#285C50;--text2:#51565A;--m:max(64px,calc((100vw - 1472px)/2));--g:24px;--hd:88px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--omitka);color:var(--grafit);font:400 18px/1.55 Inter,-apple-system,"Segoe UI",Arial,sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,p,dl,dd,figure{margin:0}img,svg{display:block}a{color:inherit}button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}:focus-visible{outline:2px solid var(--akcent);outline-offset:3px}
+.w{padding-inline:var(--m)}.s{font-size:15px;line-height:1.4;color:var(--text2)}.nw{white-space:nowrap}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;background:var(--akcent);color:#fff;font-weight:600;font-size:17px;line-height:1.2;border-radius:2px;text-decoration:none;white-space:nowrap;transition:background-color .2s}.cta:hover{background:#1C463C}.cta--s{min-height:44px;padding:0 16px;font-size:15px}
+.lnk{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;font-weight:600;font-size:17px}
+header{position:sticky;top:0;z-index:20;height:var(--hd);display:flex;align-items:center;justify-content:space-between;background:var(--omitka)}
+.seal{position:relative;width:68px;height:68px;display:grid;place-items:center}.seal>svg:first-child{position:absolute;inset:0}.seal text{font:600 12.5px "Archivo X";letter-spacing:.2em;text-transform:uppercase;fill:currentColor}.seal .emblem{width:24%}
+nav{display:flex;align-items:center;gap:30px;font-size:16px}nav a:not(.cta){text-decoration:none}nav a:not(.cta):hover,nav a[aria-current]{text-decoration:underline;text-underline-offset:7px}.tel{font-weight:600}.burger{display:none}
+.mbar{display:none}
+@media(max-width:1180px){.opt{display:none}}
+@media(max-width:760px){:root{--m:20px;--g:16px;--hd:72px}body{font-size:17px;padding-bottom:76px}header nav>*:not(.burger){display:none}.burger{display:grid;width:44px;height:44px;place-items:center end}.burger i{width:24px;height:2px;background:currentColor;box-shadow:0 8px 0 currentColor;transform:translateY(-4px)}.seal{width:56px;height:56px}
+.mbar{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 20px;background:var(--omitka);border-top:1px solid var(--beton-s)}.mbar .tel{display:inline-flex;align-items:center;padding:0 16px;border:1px solid var(--grafit);border-radius:2px;text-decoration:none;font-size:17px}}
+'''
+def page(name, title, css, body, cur=''):
+    seal = f'<a href="#" aria-label="Blatec, úvod"><span class="seal"><svg viewBox="0 0 120 120"><defs><path id="r" d="M60 60m-47 0a47 47 0 1 1 94 0a47 47 0 1 1-94 0"/></defs><text><textPath href="#r" textLength="292" lengthAdjust="spacing">Blatec · Haná · HP DOMY · 14 domů ·</textPath></text></svg>{EMB}</span></a>'
+    nav = ''.join(f'<a class="opt" href="#"{" aria-current=page" if t == cur else ""}>{t}</a>' for t in ('O projektu', 'Lokalita', 'Nabídka domů', 'Standardy', 'Galerie', 'Kontakt'))
+    out = f'<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>{title}</title><style>{CSS}{css}</style></head><body><header class="w">{seal}<nav aria-label="Hlavní">{nav}<a class="tel nw" href="tel:+420776294498">+420 776 294 498</a><a class="cta cta--s" href="#">Domluvit prohlídku</a><button class="burger" aria-label="Otevřít menu"><i></i></button></nav></header><main>{body}</main><div class="mbar"><a class="cta" href="#">Domluvit prohlídku</a><a class="tel" href="tel:+420776294498">Zavolat</a></div></body></html>'
+    open(os.path.join(H, name), 'w', encoding='utf-8', newline='\n').write(out)
+
+# ---------------- heroes
+FACT = [('14', 'rodinných domů'), (str(len(free)), 'volných'), (f'{minp}&nbsp;mil.&nbsp;Kč', 'cena od')]
+facts = lambda: '<dl class="facts">' + ''.join(f'<div><dt class="s">{l}</dt><dd>{v}</dd></div>' for v, l in FACT) + '</dl>'
+act = '<div class="act"><a class="cta" href="#">Domluvit prohlídku</a><a class="lnk" href="#">Vybrat volný dům</a></div>'
+word = '<span class="word">Blatec</span>'
+HC = '''.word{display:block;font-weight:600;text-transform:uppercase;letter-spacing:-.045em;line-height:.74;white-space:nowrap}.facts{display:flex;gap:clamp(24px,4vw,64px)}.facts>div{display:grid}.facts dd{order:-1;font-size:30px;font-weight:600;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}.act{display:flex;align-items:center;gap:28px}.place{font-size:24px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+.row{display:flex;justify-content:space-between;align-items:center;gap:32px;padding-block:24px}
+@media(min-width:761px) and (max-width:1100px){.row{flex-wrap:wrap}.row .place{width:100%}.c .act .cta{padding:0 14px}}@media(min-width:761px){.a,.b,.c{min-height:min(620px,90vw)}}
+@media(max-width:760px){.row{flex-wrap:wrap;padding-block:20px;gap:18px}.facts{width:100%;justify-content:space-between;gap:12px}.facts dd{font-size:22px}.row .act .cta{display:none}.place{font-size:21px}}'''
+# A: the word stands on the photograph like a building on its plot, edge to edge of the grid
+page('hero-a.html', 'Úvod A', HC + '''.a{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:calc(100svh - var(--hd));min-height:620px}.a .word{font-size:min(23.9vw,380px);margin-left:-.065em;padding-top:.02em}@media(min-width:761px){.a .word{font-size:calc((100vw - 2*var(--m))*.2925)}}.a .ph{overflow:hidden;min-height:0}.a .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 34%}.a h1{padding-top:6px}.a h1 .place{display:none}.a .top{display:flow-root}@media(max-width:760px){.a{height:calc(100svh - var(--hd) - 76px);min-height:540px}.a .word{font-size:calc((100vw - 40px)*.2935)}.a .ph img{object-position:45% 60%}}''',
+ f'<section class="a"><h1 class="w">{word}</h1><div class="ph">{img("hero")}</div><div class="row w"><p class="place">u&nbsp;Olomouce</p>{facts()}{act}</div></section>')
+# B: the word stands behind the house; the same photo is layered twice, the upper copy clipped along the roof
+roof = 'polygon(33.2% 24.1%,61.2% 26.6%,61.2% 30.7%,78.25% 32.2%,78% 48.8%,78.9% 48.8%,78.9% 100%,32.3% 100%,32.3% 47.2%,33.5% 47.2%)'
+page('hero-b.html', 'Úvod B', HC + f'''.b{{height:calc(100svh - var(--hd));min-height:600px;display:grid;grid-template-rows:minmax(0,1fr) auto}}.sc{{position:relative;overflow:hidden;container-type:size}}.sc__in{{position:absolute;top:0;left:50%;width:max(100cqw,177.78cqh);aspect-ratio:16/9;transform:translateX(-50%)}}.sc img{{position:absolute;inset:0;width:100%;height:100%}}.sc .front{{clip-path:{roof}}}.b .word{{position:absolute;left:0;right:0;text-align:center;font-size:18.4cqw;top:.8cqw;color:var(--grafit)}}
+@media(max-width:760px){{.b{{height:calc(100svh - var(--hd) - 76px);min-height:540px}}.sc__in{{transform:translateX(-55.7%)}}.b .word{{font-size:23.5cqw;top:calc(25.6cqh - 17.4cqw)}}}}''',
+ f'<section class="b"><div class="sc"><div class="sc__in">{img("entry")}</div><h1 style="margin:0">{word}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"> u Olomouce</span></h1><div class="sc__in" aria-hidden="true">{img("entry","front").replace("alt=\"" + ALT["entry"] + "\"", "alt=\"\"")}</div></div><div class="row w"><p class="place">u&nbsp;Olomouce</p>{facts()}{act}</div></section>')
+# C: photograph 3:2 on the grid, concrete column with facts, the word as the base course
+page('hero-c.html', 'Úvod C', HC + '''.c{height:calc(100svh - var(--hd));min-height:640px;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--beton-s)}.c__t{display:grid;grid-template-columns:repeat(12,1fr);gap:0 var(--g);padding-inline:var(--m) 0;min-height:0}.c__l{grid-column:1/5;display:flex;flex-direction:column;justify-content:space-between;padding-block:36px 8px}.c .facts{flex-direction:column;gap:14px}.c .facts>div{grid-template-columns:1fr auto;align-items:baseline;border-top:1px solid #AEB1AF;padding-top:12px}.c .facts dd{order:1;font-size:24px}.c .facts dt{font-size:17px;color:var(--grafit)}.c__p{grid-column:5/13;min-height:0;overflow:hidden}.c__p img{width:100%;height:100%;object-fit:cover;object-position:60% 70%}.c .word{font-size:calc((100vw - 2*var(--m))*.2925);margin-left:-.065em}.c .act{flex-direction:column;align-items:flex-start;gap:14px}.c__l{padding-block:26px 4px!important}.c__b{padding-block:22px 20px}
+@media(max-width:760px){.c{height:auto;min-height:calc(100svh - var(--hd) - 76px);grid-template-rows:auto auto;background:var(--beton-s)}.c__t{display:flex;flex-direction:column-reverse;padding:0;gap:0}.c__p{aspect-ratio:4/3}.c__l{padding:18px 20px 20px;gap:16px}.c__b{order:-1;padding-block:20px 18px}.c .word{font-size:calc((100vw - 40px)*.2935)}.c__l .act .cta{display:none}}''',
+ f'<section class="c"><div class="c__t"><div class="c__l"><p class="place">u&nbsp;Olomouce</p><div>{facts()}</div>{act}</div><div class="c__p">{img("bungalow", sizes="66vw")}</div></div><h1 class="w c__b">{word}</h1></section>')
+
+# ---------------- offer pages
+PH = {'patrovy': 'entry', 'prizemni': 'bungalow'}
+def st(h): return f'<span class="st st--{h["status"]}">{STATUS[h["status"]]}</span>'
+def book(h, t='Prohlídka'): return '' if h['status'] == 'prodany' else f'<a class="cta cta--s" href="#prohlidka-dum-{h["id"]}" aria-label="Domluvit prohlídku domu {h["id"]}">{t}</a>'
+COL = ['Dům', 'Typ', 'Dispozice', 'Užitná plocha', 'Pozemek', 'Stav', 'Cena', 'Detail', 'Prohlídka']
+def table(hs):
+    r = ''
+    for h in hs:
+        c = [f'<b>Dům {h["id"]}</b>', h['label'], h['disp'], area(h), f'{h["plot"]}&nbsp;m²', st(h), f'<b class="nw">{price(h)}</b>', f'<a class="lnk" href="#">Detail<span class="sr"> domu {h["id"]}</span></a>', book(h)]
+        r += f'<tr data-id="{h["id"]}" class="r--{h["status"]}">' + ''.join(f'<{"th scope=row" if i == 0 else "td"} data-l="{COL[i]}">{x}</{"th" if i == 0 else "td"}>' for i, x in enumerate(c)) + '</tr>'
+    return '<table><thead><tr>' + ''.join(f'<th scope="col">{c}</th>' for c in COL[:-1]) + '<th scope="col"><span class="sr">Prohlídka</span></th></tr></thead><tbody>' + r + '</tbody></table>'
+leg = '<p class="leg">' + ''.join(f'<span class="st st--{k}">{v}</span>' for k, v in STATUS.items()) + '<span class="s">Situace je ilustrační.</span></p>'
+OC = '''.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.head{display:grid;grid-template-columns:repeat(12,1fr);gap:16px var(--g);align-items:end;padding-block:64px 40px}h1{grid-column:1/7;font-size:56px;font-weight:600;line-height:1.08;letter-spacing:-.03em}.sum{grid-column:7/13;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:20px}.sum div{display:grid}.sum dd{order:-1;font-size:30px;font-weight:600;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}.st::before{content:"";width:12px;height:12px;background:var(--grafit)}.st--rezervace::before{background:var(--drevo)}.st--prodany::before{background:none;border:1px solid var(--beton-t)}.leg{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;font-size:15px;padding-top:18px}.leg .s{margin-left:auto}
+table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums}th{text-align:left;font-weight:400}thead th{font-size:15px;color:var(--text2);padding:0 12px 12px 0;border-bottom:1px solid var(--grafit);white-space:nowrap}tbody th,td{padding:11px 12px 11px 0;border-bottom:1px solid var(--beton-s);white-space:nowrap;height:67px}tbody td:last-child{padding-right:0;text-align:right}td .lnk{font-size:16px;font-weight:400}tbody tr{transition:background-color .15s}tr.on{background:var(--beton-s)}tr.r--prodany{color:var(--text2)}tr.r--prodany b{font-weight:400}tbody th{padding-left:12px}thead th:first-child{padding-left:12px}tbody td:last-child{padding-right:12px}
+.house{cursor:pointer;outline:none}
+@media(max-width:1180px){th,td{font-size:15px}}
+@media(max-width:860px){.head{padding-block:32px 24px;display:block}h1{font-size:36px;margin-bottom:20px}.sum dd{font-size:22px}.sum{gap:10px}.leg .s{margin-left:0}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}table,tbody{display:block}tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;padding:20px 0;border-bottom:1px solid #AEB1AF}tbody th,td{display:block;padding:0!important;border:0;height:auto;font-size:17px}td[data-l]::before{content:attr(data-l);display:block;font-size:15px;color:var(--text2);line-height:1.3}tbody th{font-size:21px}td[data-l=Stav]{grid-column:2;grid-row:1;justify-self:end;align-self:center}td[data-l=Stav]::before,td[data-l=Detail]::before,td[data-l="Prohlídka"]::before{display:none!important}td[data-l=Cena]{order:0}td[data-l=Detail]{align-self:center}tbody td:last-child{text-align:left}td .cta{width:100%}tr.r--prodany td:last-child{display:none}}'''
+summ = '<dl class="sum">' + ''.join(f'<div><dt class="s">{l}</dt><dd>{v}</dd></div>' for v, l in ((14, 'domů celkem'), (n(type='patrovy'), 'patrových'), (n(type='prizemni'), 'přízemních'), (len(free), 'volných'))) + '</dl>'
+DATA = json.dumps({h['id']: dict(n=f'Dům {h["id"]}', s=h['status'], sl=STATUS[h['status']], t=f'{h["label"]} {h["disp"]}', a=area(h).replace('&nbsp;', ' '), p=f'{h["plot"]} m²', c=price(h).replace('&nbsp;', ' '), i=PH[h['type']], al=ALT[PH[h['type']]]) for h in HOUSES}, ensure_ascii=False)
+JS = '''<script>(()=>{const D=%s,q=(s,r=document)=>r.querySelector(s),qa=s=>[...document.querySelectorAll(s)],card=q('[data-card]'),touch=matchMedia('(hover:none)').matches;let pin=2;
+function show(id,move){const d=D[id];qa('.lot[data-lot]').forEach(e=>e.classList.toggle('on',e.dataset.lot==id));qa('.house,tbody tr').forEach(e=>e.classList.toggle('on',e.dataset.id==id));qa('.house').forEach(e=>e.setAttribute('aria-pressed',e.dataset.id==id));const i=q('img',card);i.src='../../../v2/img/'+d.i+'-800.webp';i.alt=d.al;for(const k of['n','t','a','p','c'])q('[data-'+k+']',card).textContent=d[k];const s=q('[data-st]',card);s.className='st st--'+d.s;s.textContent=d.sl;const b=q('.cta',card);b.hidden=d.s=='prodany';b.style.display=b.hidden?'none':'';b.textContent='Domluvit prohlídku domu '+id;b.href='#prohlidka-dum-'+id;card.dispatchEvent(new CustomEvent('moved',{detail:id}))}
+qa('.house').forEach(h=>{h.addEventListener('mouseenter',()=>!touch&&show(h.dataset.id));h.addEventListener('focus',()=>show(h.dataset.id));h.addEventListener('click',()=>{pin=h.dataset.id;show(pin)});h.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pin=h.dataset.id;show(pin);q('.cta',card).focus()}})});
+qa('tbody tr').forEach(r=>r.addEventListener('mouseenter',()=>!touch&&show(r.dataset.id)));window.__show=show;%s;show(2)})()</script>'''
+CARD = '<div class="card" data-card aria-live="polite"><img src="../../../v2/img/entry-800.webp" width="800" height="450" alt=""><div class="card__b"><p class="card__h"><b data-n></b><span class="st" data-st></span></p><p class="card__c" data-c></p><dl><div><dt class="s">Typ</dt><dd data-t></dd></div><div><dt class="s">Užitná plocha</dt><dd data-a></dd></div><div><dt class="s">Pozemek</dt><dd data-p></dd></div></dl><a class="cta" href="#">Domluvit prohlídku</a></div></div>'
+CC = '''.card{background:var(--omitka)}.card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.card__h{display:flex;justify-content:space-between;align-items:center}.card__h b{font-size:24px;letter-spacing:-.015em}.card__c{font-size:21px;font-weight:600;line-height:1.3}.card dl{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:12px}.card dd{font-weight:600;font-size:16px;white-space:nowrap}.card .cta{width:100%}.card__b{display:grid;gap:14px;padding:20px 24px 24px}'''
+# A: ground plan like an architect's drawing, house card floats above the hovered plot
+FILL = {'volny': '#24292B', 'rezervace': '#B9A48C', 'prodany': 'none'}
+def plan():
+    s = '<svg class="plan" viewBox="56 0 876 344" role="group" aria-label="Situace domů, ilustrační"><rect x="56" y="154" width="876" height="36" fill="#C4C6C3"/>'
+    for h in HOUSES:
+        g = GEO[h['id']]; N = g['north']; hh = 56 if h['type'] == 'patrovy' else 74; y = 0 if N else 194; by = 150-hh-14 if N else 208; cx = g['x'] + g['w']/2
+        s += f'<g class="house h--{h["status"]}" data-id="{h["id"]}" tabindex="0" role="button" aria-pressed="false" aria-label="Dům {h["id"]}, {STATUS[h["status"]]}, {price(h).replace("&nbsp;", " ")}"><rect class="lot" x="{g["x"]}" y="{y}" width="{g["w"]}" height="150"/><rect class="bd" x="{g["x"]+20}" y="{by}" width="{g["w"]-40}" height="{hh}" fill="{FILL[h["status"]]}" stroke="{"#85898A" if h["status"] == "prodany" else "none"}"/><text x="{cx}" y="{36 if N else 330}">{h["id"]}</text></g>'
+    return s + '</svg>'
+page('nabidka-a.html', 'Nabídka A', OC + CC + '''.sit{background:var(--beton-s);padding-block:40px 28px}.sit__in{position:relative}.plan{width:100%;height:auto;overflow:visible}.plan .lot{fill:#E4E4E1;stroke:#fff;stroke-width:1.5;transition:fill .15s}.plan text{font:600 26px Inter;text-anchor:middle;fill:var(--grafit)}.house.on .lot{fill:#fff}.house.on .bd{fill:var(--akcent);stroke:none}.house:focus-visible .lot{stroke:var(--akcent);stroke-width:4}.card{position:absolute;width:560px;display:grid;grid-template-columns:200px 1fr;z-index:5;box-shadow:0 18px 50px rgba(36,41,43,.22);transition:left .25s cubic-bezier(.2,0,0,1),top .25s cubic-bezier(.2,0,0,1)}.card__b{gap:8px;padding:14px 18px 18px}.card img{height:100%;aspect-ratio:auto;object-position:55% 50%}.tb{padding-block:72px 120px}
+@media(max-width:860px){.sit{padding:16px 0 20px}.sit__in{padding:0}.card{position:static;width:auto;display:block;box-shadow:none;margin-top:16px}.card img{height:auto;aspect-ratio:16/9}.card__b{padding:16px 20px 20px}.plan text{font-size:38px}.sit .leg{padding-inline:20px}.tb{padding-block:32px 60px}}''',
+ f'<div class="head w"><h1>Nabídka domů</h1>{summ}</div><section class="sit w"><div class="sit__in">{plan()}{CARD}</div>{leg}</section><section class="tb w">{table(HOUSES)}</section>' + JS % (DATA, "card.addEventListener('moved',e=>{if(innerWidth<861)return;const b=q('.house[data-id=\"'+e.detail+'\"] .lot').getBoundingClientRect(),p=card.parentElement.getBoundingClientRect(),w=card.offsetWidth,h=card.offsetHeight;card.style.left=Math.max(0,Math.min(p.width-w,b.left-p.left+b.width/2-w/2))+'px';card.style.top=(e.detail<8?b.bottom-p.top-2:b.top-p.top-h+2)+'px'})"))
+# B: axonometric street, one storey or two, with a docked house card
+def axo():
+    ax = lambda x, y, z=0: (x + y*.34, y*.86 - z)
+    P = lambda pts: ' '.join(f'{a:.1f},{b:.1f}' for a, b in pts)
+    T = {'volny': ('#F7F6F3', '#CDCECB', '#A9ACAA'), 'rezervace': ('#CDBBA6', '#B9A48C', '#9C8871'), 'prodany': ('#BFC1BE', '#AEB1AF', '#9DA09F')}
+    s = '<svg class="axo" viewBox="70 26 1034 432" role="group" aria-label="Situace domů, ilustrační">'
+    s += f'<polygon points="{P([ax(50,256),ax(934,256),ax(934,312),ax(50,312)])}" fill="#B4B7B5"/>'
+    for h in HOUSES:
+        g = GEO[h['id']]; x, y, w, d = g['x'], g['y'], g['w'], g['h']
+        s += f'<polygon class="lot" data-lot="{h["id"]}" points="{P([ax(x,y),ax(x+w,y),ax(x+w,y+d),ax(x,y+d)])}"/>'
+    for h in sorted(HOUSES, key=lambda h: (GEO[h['id']]['y'], -GEO[h['id']]['x'])):
+        g = GEO[h['id']]; x, y, w, d = g['x'], g['y'], g['w'], g['h']; z = 84 if h['type'] == 'patrovy' else 42; bd = 70 if h['type'] == 'patrovy' else 92
+        a, b = x+20, x+w-20; c = y + (d-bd-22 if g['north'] else 60); e = c+bd; t = T[h['status']]; cx, cy = ax((a+b)/2, (c+e)/2, z)
+        s += f'<g class="house h--{h["status"]}" data-id="{h["id"]}" tabindex="0" role="button" aria-pressed="false" aria-label="Dům {h["id"]}, {STATUS[h["status"]]}, {price(h).replace("&nbsp;", " ")}"><polygon fill="transparent" points="{P([ax(x,y),ax(x+w,y),ax(x+w,y+d),ax(x,y+d)])}"/><polygon class="fs" fill="{t[2]}" points="{P([ax(a,c),ax(a,c,z),ax(a,e,z),ax(a,e)])}"/><polygon class="ff" fill="{t[1]}" points="{P([ax(a,e),ax(b,e),ax(b,e,z),ax(a,e,z)])}"/>'
+        for f in range(2 if z > 60 else 1):
+            for wx in (.18, .6):
+                u = a+(b-a)*wx; v = u+(b-a)*.2; s += f'<polygon class="win" points="{P([ax(u,e,9+f*40),ax(v,e,9+f*40),ax(v,e,32+f*40),ax(u,e,32+f*40)])}"/>'
+        s += f'<polygon class="ft" fill="{t[0]}" points="{P([ax(a,c,z),ax(b,c,z),ax(b,e,z),ax(a,e,z)])}"/><text x="{cx:.1f}" y="{cy+9:.1f}">{h["id"]}</text></g>'
+    return s + '</svg>'
+page('nabidka-b.html', 'Nabídka B', OC + CC + '''.sit{display:grid;grid-template-columns:minmax(0,1fr) 392px;background:var(--beton-s)}.sit__m{display:flex;flex-direction:column;justify-content:center;padding:28px 28px 24px var(--m)}.axo{width:100%;height:auto}.axo .lot{fill:#E2E3E0;stroke:#F3F3F1;stroke-width:1.5;transition:fill .15s}.axo text{font:600 24px Inter;text-anchor:middle;fill:var(--grafit);pointer-events:none}.axo .win{fill:#24292B}.h--prodany .win{fill:#85898A}.lot.on{fill:#fff}.house.on .ft{fill:#3D7A6C}.house.on .ff{fill:#285C50}.house.on .fs{fill:#1C463C}.house.on .win{fill:#DDE6E3}.house.on text{fill:#fff}.house:focus-visible .lot{stroke:var(--akcent);stroke-width:4}.card{background:var(--omitka);border-block:1px solid var(--beton-s);border-left:1px solid var(--beton-s);display:flex;flex-direction:column}.card img{aspect-ratio:3/2}.card__b{flex:1;align-content:space-between}.leg .st--volny::before{background:#F7F6F3;border:1px solid var(--beton-t)}.leg .st--prodany::before{background:#AEB1AF;border:0}.tb{padding-block:72px 120px}td .st--volny::before{background:#F7F6F3;border:1px solid var(--grafit)}td .st--prodany::before{background:#AEB1AF;border:0}.card .st--volny::before{background:#F7F6F3;border:1px solid var(--grafit)}
+@media(max-width:860px){.sit{grid-template-columns:1fr}.sit__m{padding:16px 8px}.leg{padding-inline:12px}.axo text{font-size:32px}.card{border:0}.card img{aspect-ratio:16/9}.tb{padding-block:32px 60px}}''',
+ f'<div class="head w"><h1>Nabídka domů</h1>{summ}</div><section class="sit"><div class="sit__m">{axo()}{leg}</div>{CARD}</section><section class="tb w">{table(HOUSES)}</section>' + JS % (DATA, ''))
