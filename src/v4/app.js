@@ -43,9 +43,9 @@
       const i = q('img', card), pic = card.dataset[h.type]; if (i.dataset.k !== pic) { i.dataset.k = pic; i.removeAttribute('srcset'); i.src = `img/${pic}-800.webp`; i.alt = D.alt[pic]; }
       const t = { n: 'Dům ' + id, c: price(h), t: h.label + ' ' + h.disp, a: num(h.area) + ' m²', p: h.plot + ' m²' }; for (const k in t) q(`[data-${k}]`, card).textContent = t[k];
       const s = q('[data-st]', card); s.className = 'st st--' + h.status; s.textContent = ST[h.status]; const b = q('.cta', card); b.hidden = h.status === 'prodany'; b.dataset.house = id; b.textContent = 'Domluvit prohlídku domu ' + id; q('.lnk', card).href = `dum-${id}.html`; };
-    qa('.sit .house').forEach(g => { const id = g.dataset.id; g.addEventListener('mouseenter', () => touch || go(id)); g.addEventListener('focus', () => go(id)); g.addEventListener('click', () => go(id)); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (q('.cta:not([hidden])', card) || q('.lnk', card)).focus(); } }); });
+    qa('.sit .house').forEach(g => { const id = g.dataset.id; g.addEventListener('focus', () => go(id)); g.addEventListener('click', () => go(id)); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (q('.cta:not([hidden])', card) || q('.lnk', card)).focus(); } }); });
     go(q('.cta', card).dataset.house);
-    qa('.tb tbody tr').forEach(r => r.addEventListener('mouseenter', () => touch || go(r.dataset.id)));
+    
     /* phones: while the plan is on screen its card is the bottom sheet, the action bar steps aside */
     const sit = q('.sit'); if (sit && window.IntersectionObserver) new IntersectionObserver(e => root.classList.toggle('sit-in', e[0].isIntersecting), { rootMargin: '-35% 0px -35% 0px' }).observe(sit);
   }

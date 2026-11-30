@@ -366,3 +366,7 @@ body{background-image:url(img/zrno.webp);background-size:128px}
 .mo .dh .dh__a{animation:up 1s .55s var(--ease) both}
 @media(max-width:760px){.dg{padding-top:0;padding-inline:0}.dg__m{aspect-ratio:4/3;max-height:none}.dg__ar{display:none}.dg__t{gap:6px;padding-inline:var(--m)}.dh{padding-top:20px}.dh__p{justify-items:start;text-align:left}.dh__a .cta{width:100%}}
 @media(min-width:761px){.dg__m{aspect-ratio:auto;height:min(56svh,calc((100vw - var(--m) * 2) * .5));max-height:none;min-height:340px}.dg__t button{aspect-ratio:auto;height:clamp(56px,6.5svh,84px)}}
+
+/* site plan: hovering only previews a house (outline and number lift); a click chooses it and the card stays */
+@media(hover:hover){.plan .house:not(.on):hover .lot{stroke-width:4}.plan .house:not(.on):hover .pin circle{fill:var(--akcent);stroke:#fff}.plan .house:not(.on):hover .pin text{fill:#fff}.plan .h--prodany:not(.on):hover .pin circle{fill:#5E5A55}}
+.two .ph{margin-bottom:4px}
