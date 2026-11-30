@@ -229,13 +229,8 @@ h2.n::before{counter-increment:sec;content:counter(sec,decimal-leading-zero);con
 .band .nums b{font-size:clamp(52px,6.2vw,96px);letter-spacing:-.04em;line-height:1}.home .band .nums b{font-size:clamp(52px,6.2vw,96px);min-width:1.6em}.home .band .split .nums div{padding-block:14px;border-top:1px solid #3D4245}
 .band :focus-visible{outline-color:#fff}.band+section{padding-top:var(--sec)!important}
 /* visit: the form lies on a concrete wall */
-.vis{background-color:var(--beton);background-image:radial-gradient(circle,rgba(31,34,36,.28) 0 2.4px,transparent 3px),repeating-linear-gradient(0deg,transparent 0 179px,rgba(31,34,36,.1) 179px 180px),repeating-linear-gradient(90deg,transparent 0 359px,rgba(31,34,36,.1) 359px 360px),url(img/beton.webp);background-size:180px 180px,auto,auto,160px;background-position:90px 90px,0 0,0 0,0 0}
 .vis__l{background:none}.vis__r{border:0;padding-block:72px}
-.fm,.done{background:var(--panel);border-top:5px solid var(--grafit);padding:40px}
 .vis--k{border-top:0}
-.rad--d{gap:6px}.rad--d span{position:relative;min-width:52px;justify-content:center;padding:0 12px;font-variant-numeric:tabular-nums}.rad--d .any span{min-width:0}
-.rad--d .h--rezervace::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--modrin)}.rad--d input:checked+.h--rezervace::after{background:var(--kamen)}
-.hs .s{margin-top:8px}
 /* footer in graphite */
 .ft{background:var(--grafit);color:#ECE7DF}.ft .s{color:#B9B3A9}.ft__c,.ft__b{border-color:#3D4245}.ft :focus-visible{outline-color:#fff}
 /* garden compass */
@@ -255,12 +250,13 @@ h2.n::before{counter-increment:sec;content:counter(sec,decimal-leading-zero);con
 .plan .house{cursor:pointer;transition:opacity .3s}.plan .house.dim{opacity:.35}.plan .house:focus{outline:none}.plan .house:focus-visible .lot{stroke-width:6;stroke-opacity:1}
 @media(hover:hover){.plan .house:not(.on):hover .lot{fill-opacity:.28}.plan .h--volny:not(.on):hover .lot{fill:var(--akcent);fill-opacity:.38}}
 .mo .plan:not(.drawn) .lot{opacity:0}
-.mo .plan:not(.drawn) .aer,.mo .plan:not(.drawn) .shade,.mo .plan:not(.drawn) .pin circle,.mo .plan:not(.drawn) .pin text{opacity:0}
+.mo .plan:not(.drawn) .pin circle,.mo .plan:not(.drawn) .pin text{opacity:0}
+.plan .aer{transition:opacity .8s}.js .plan:not(.ok) .aer{opacity:0}
 .pl{position:relative}
 @media(max-width:760px){
 .r169::before,.vis__l .ph::before{left:-8px;right:-8px;top:-8px}
 .stamp{grid-template-columns:auto auto minmax(0,1fr);width:100%}.stamp>div{padding:8px 12px 10px}.stamp dd{font-size:21px}.stamp dt{font-size:13px}
-.fm,.done{padding:24px 20px}.vis__r{padding:0 var(--m) 56px}.vis__l{padding-bottom:32px}
+.vis__r{padding:0 var(--m) 56px}.vis__l{padding-bottom:32px}
 .sit__m{padding:0}.sit .leg{padding:14px 20px 18px}
 .pl{aspect-ratio:790/1312;width:100%;overflow:hidden}.pl .plan{position:absolute;left:50%;top:50%;width:166.076%;max-width:none;transform:translate(-50%,-50%) rotate(90deg)}.pl .pin text{font-size:24px}.pl .pin circle{r:25px}
 .card{position:sticky;bottom:0;padding-bottom:env(safe-area-inset-bottom);z-index:6;border:0;border-top:5px solid var(--grafit);box-shadow:0 -12px 32px rgba(31,34,36,.22)}
@@ -284,13 +280,27 @@ h2.n::before{counter-increment:sec;content:counter(sec,decimal-leading-zero);con
 .hero--b .place{padding:6px 0 0}}
 /* the pause control stays for keyboard users only */
 .reel__p{opacity:0;pointer-events:none}.reel__p:focus-visible{opacity:1;pointer-events:auto}
-/* plan: a quiet loading state until the photograph is decoded */
-.pl.ld::before{content:"";position:absolute;left:50%;top:50%;z-index:2;width:120px;height:1px;margin:-14px 0 0 -60px;background:linear-gradient(90deg,transparent,#ECE7DF,transparent) 0 0/50% 100% no-repeat,rgba(236,231,223,.22);animation:pl 1.2s linear infinite}
-.pl.ld::after{content:"Načítám situaci";content:"Načítám situaci" / "";position:absolute;left:0;right:0;top:50%;z-index:2;text-align:center;font-size:14px;color:#B9B3A9}
-.pl.ld .plan{background:var(--grafit)}
-@keyframes pl{from{background-position:-100% 0,0 0}to{background-position:200% 0,0 0}}
 /* interior visualisations */
 .int{display:inline-flex;align-items:center;gap:10px}.int svg{width:16px;height:16px}.int__n{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;padding:2px 7px;border:1px solid currentColor;border-radius:2px;line-height:1.2}
 .hd--a{display:flex;justify-content:space-between;align-items:end;gap:20px 32px;flex-wrap:wrap}
 @media(max-width:760px){.int{width:100%;justify-content:center;white-space:normal;text-align:center;font-size:16px}}
 .sp-o{display:none}@media(max-width:760px){.sp-o{display:inline}}
+
+/* ===== visit form as a sheet of rows (30. 11. večer): label on the left, the answer on the line, no boxes ===== */
+.vis{background-color:var(--beton-s);background-image:url(img/zrno.webp);background-size:128px}
+@media(min-width:1001px){.vis__r{padding-block:96px}}
+.fm{display:block;max-width:760px;border-top:1px solid var(--grafit)}
+.fr{display:grid;grid-template-columns:140px minmax(0,1fr);gap:2px 24px;align-items:start;min-height:68px;padding:10px 0;border-bottom:1px solid #C9BEAE;transition:box-shadow .3s}
+.fr__l{font-size:15px;font-weight:600;line-height:1.3;padding-top:13px}.fr--end .fr__l{padding-top:0}
+.fr input::placeholder{color:#7A7268;opacity:1}.fr__l .s{display:block;font-weight:400;font-size:13px}
+.fr input:not([type=radio]):not([type=checkbox]){width:100%;min-width:0;min-height:44px;border:0;border-radius:0;background:none;padding:8px 0;font:400 19px/1.4 Inter,"Inter F",Arial;color:inherit;outline:none}
+.fr.f:focus-within{box-shadow:inset 0 -2px 0 var(--grafit)}.fr.f.er{box-shadow:inset 0 -2px 0 #A3301F}.fr.f small{grid-column:2}
+.pick{display:flex;flex-wrap:wrap}.pick label{position:relative}.pick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.pick span{position:relative;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;font-size:17px;font-variant-numeric:tabular-nums;border-radius:2px;transition:background-color .25s,color .25s}
+.pick .any{padding:0 14px}.pick input:checked+span{background:var(--grafit);color:#fff}.pick input:focus-visible+span{outline:2px solid var(--akcent);outline-offset:2px}
+@media(hover:hover){.pick input:not(:checked)+span:hover{background:rgba(31,34,36,.08)}}
+.pick .h--rezervace::after{content:"";position:absolute;top:7px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--modrin)}.pick input:checked+.h--rezervace::after{background:var(--kamen)}
+.fr__n{font-size:13px;margin-top:2px}
+.fr--end{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 32px;border-bottom:0;padding-top:28px;min-height:0}.fr--end .agree{font-size:15px}.fm .cta{min-width:220px}
+.done{max-width:640px}
+@media(max-width:760px){.fr{grid-template-columns:minmax(0,1fr);gap:0;padding:14px 0 6px;min-height:0}.fr__l{font-size:14px;padding-top:0}.fr__l .s{display:inline;margin-left:6px}.fr input:not([type=radio]):not([type=checkbox]){font-size:18px;padding:4px 0 6px}.fr.f small{grid-column:1;padding-bottom:6px}.pick{margin:6px -10px 4px}.fr--end{grid-template-columns:minmax(0,1fr);padding-top:22px;gap:20px}.fm .cta{width:100%}}

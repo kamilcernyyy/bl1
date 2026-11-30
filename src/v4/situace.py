@@ -19,6 +19,8 @@ TREE = [(129, 80, 22), (358, 140, 15), (402, 138, 16), (385, 212, 30), (467, 205
 STREET = [(155, 822), (217, 822), (279, 815), (362, 800), (440, 781), (517, 773), (593, 748), (684, 728), (762, 704), (829, 682), (908, 654), (979, 620), (1052, 586), (1125, 554), (1184, 524), (1267, 485)]
 ROAD = "M20 60H82L94 730 104 741 150 746 207 746 280 736 358 722 457 700 546 687 648 664 748 629 841 592 932 559 1014 530 1034 515 1044 490 1040 452 1030 428 1075 418 1086 452 1098 467 1118 473 1140 465 1207 431 1278 405V478L1100 560Q900 650 700 705T350 785Q200 812 92 802V870H36Z"
 
+LQ = ""   # tiny blurred copy of the aerial picture, inlined by build.py so the map is there before the photo arrives
+
 
 def plan(houses, status, price, hl=None, small=False):
     """Variant 2 (30. 11.): the aerial visualisation is the plan; lots are outlined over it, each house has a numbered pin.
@@ -27,6 +29,7 @@ def plan(houses, status, price, hl=None, small=False):
     for n, k in zip(ORDER, KIND):
         assert by[n]["type"] == {"p": "patrovy", "z": "prizemni"}[k], n
     s = (f'<svg class="plan" viewBox="14 56 1312 790" role="{"img" if hl else "group"}" aria-label="Situace domů nad vizualizací ulice, ilustrační{f": dům {hl}" if hl else ""}">'
+         f'<filter id="lqb" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation="14" edgeMode="duplicate"/></filter><image class="lq" href="{LQ}" x="-30" y="-30" width="1660" height="960" preserveAspectRatio="none" filter="url(#lqb)"/>'
          '<image class="aer" href="img/aerial-1600.webp" x="0" y="0" width="1600" height="900" preserveAspectRatio="none"/><rect class="shade" x="0" y="0" width="1600" height="900"/>')
     for i, n in enumerate(ORDER):
         h = by[n]; x, y, w, d = ROOF[i]; cx, cy = x + w / 2, y + d / 2; on = " on" if hl == n else ""

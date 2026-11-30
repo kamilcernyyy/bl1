@@ -19,7 +19,6 @@ Nepřebíráme: patky a kurzívu (Jurská, Elyse, TREF, Mejuma), tmavé celé st
 |---|---|---|---|
 | `--omitka` | #ECE7DF | omítka fasády | základní plocha, hlavička, jemné zrno (`img/zrno.webp`) |
 | `--beton-s` | #E2DBD0 | omítka ve stínu | druhá plocha, řádek tabulky |
-| `--beton` | #D6D1C8 | pohledový beton | jen sekce prohlídky (spáry, otvory po sponách, `img/beton.webp`) |
 | `--kamen` | #B9A78F | kámen, dlažba | stav rezervace, linky u čísel sekcí |
 | `--modrin` | #8A5A3B | modřínový obklad | jen detail: tečka rezervace v čipech; text čísla sekce #7A4E31 |
 | `--grafit` | #1F2224 | rámy oken | text, atika, pás lokality, situace, patička |
@@ -37,7 +36,7 @@ Doplňkový text #57524B (6,3 : 1 na omítce). Na grafitu #B9B3A9. Poměr na str
 - **Kompas zahrady:** detail domu, zahrada na sever / na jih zeleně.
 - **Grafitový pás:** sekce Lokalita na úvodu, velká čísla dojezdů.
 - **Situace:** vizualizace ulice z ptačí perspektivy, pozemky obtažené, čísla v kolečkách (volný bílé se zeleným okrajem, rezervace kámen, prodaný šedé). Na mobilu se celá otočí o 90° a vejde se na šířku, čísla zůstanou vzpřímená, karta domu jede přichycená u spodního okraje a lišta s akcemi zatím uhne.
-- **Formulář:** výběr domu čipy (prodané nejsou nabízené, rezervace s tečkou).
+- **Formulář:** list řádků jako tabulka výkresu: vlevo popisek, vpravo odpověď na lince, žádné rámečky. Dům a čas se vybírají ťuknutím (vybrané grafitově), prodané domy se nenabízejí, rezervace má tečku. Pole: dům, jméno, telefon, e-mail (nepovinný), kdy, souhlas.
 
 ## Typografie
 Inter (proměnný, optická velikost 14–32, self-hosted, latin + latin-ext). Dvě váhy: 400 a 600. Bez kurzívy, bez verzálek kromě nápisu BLATEC a pečeti loga.
@@ -95,5 +94,5 @@ Jedna akce, jeden název, jeden styl: hlavička, úvod, každý neprodaný řád
 ## Úpravy 30. 11. odpoledne
 - **Úvod:** fotka jde až k hornímu okraji, hlavička leží na fotce (světlé písmo, jemný přechod nahoře) a po prvním posunu stránky dostane omítkovou plochu. Na mobilu leží nápis BLATEC na fotce stejně jako na počítači.
 - **Pauza střídání fotek:** tlačítko není vidět; objeví se jen při ovládání klávesnicí (kvůli přístupnosti, WCAG 2.2.2). Při omezeném pohybu se fotky nestřídají vůbec.
-- **Situace:** dokud se nenačte vizualizace, je vidět jen grafitová plocha s tenkou linkou a textem „Načítám situaci“. Pak se objeví fotka, pozemky a čísla. Čísla na mobilu otáčí skript atributem SVG (spolehlivé i v Safari).
+- **Situace:** v HTML je vložená malá rozmazaná kopie vizualizace (necelý 1 kB), takže mapa je vidět okamžitě; ostrá fotka se přes ni prolne, jakmile se načte. Nákres na prázdné ploše se nikdy neukáže. Čísla na mobilu otáčí skript atributem SVG (spolehlivé i v Safari).
 - **Detail domu:** tlačítko „Prohlédnout interiérové vizualizace“ (u místností v půdorysu a u sekce Interiér) otevře prohlížeč se všemi 20 interiérovými vizualizacemi.

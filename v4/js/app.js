@@ -20,15 +20,14 @@ window.BLATEC={"houses":[{"id":1,"type":"patrovy","plot":612,"price":9890000,"st
   document.addEventListener('click', e => { const a = e.target.closest('a[href="#prohlidka"]'); if (!a) return; hide(); pick(a.dataset.house); });
   const m = location.hash.match(/^#dum-(\d+)$/); if (m && form && form.dataset.page === 'kontakt') { pick(m[1]); }
   if (form) {
-    const today = new Date(); form.day.min = new Date(today - today.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const bad = (el, msg) => { const f = el.closest('.f,.agree'); let s = q('small', f); f.classList.toggle('er', !!msg); el.toggleAttribute('aria-invalid', !!msg);
       if (msg) { if (!s) { s = document.createElement('small'); s.id = 'e-' + el.name; f.append(s); el.setAttribute('aria-describedby', s.id); } s.textContent = msg; } else if (s) { s.remove(); el.removeAttribute('aria-describedby'); } return !!msg; };
     form.addEventListener('submit', e => { e.preventDefault(); const v = n => form[n].value.trim();
-      const errs = [['name', v('name').length < 2 && 'Vyplňte jméno'], ['tel', v('tel').replace(/\D/g, '').length < 9 && 'Zadejte telefon, alespoň 9 číslic'], ['email', v('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email')) && 'Zadejte e-mail ve tvaru jmeno@domena.cz'], ['day', v('day') && v('day') < form.day.min && 'Vyberte dnešní nebo pozdější den'], ['ok', !form.ok.checked && 'Bez souhlasu se vám prodejce nemůže ozvat']].filter(([n, msg]) => bad(form[n], msg));
+      const errs = [['name', v('name').length < 2 && 'Vyplňte jméno'], ['tel', v('tel').replace(/\D/g, '').length < 9 && 'Zadejte telefon, alespoň 9 číslic'], ['email', v('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email')) && 'Zadejte e-mail ve tvaru jmeno@domena.cz'], ['ok', !form.ok.checked && 'Bez souhlasu se vám prodejce nemůže ozvat']].filter(([n, msg]) => bad(form[n], msg));
       if (errs.length) return form[errs[0][0]].focus();
       /* MÍSTO PRO NAPOJENÍ: sem přijde odeslání na e-mail nebo CRM. Zatím se nikam nic neposílá. */
-      const done = q('#done'), day = v('day') ? new Date(v('day') + 'T12:00').toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' }) : 'podle domluvy';
-      q('[data-d-house]').textContent = v('house') ? 'Dům ' + v('house') : 'zatím nevybraný'; q('[data-d-day]').textContent = day; q('[data-d-part]').textContent = q('[name=part]:checked', form).value; q('[data-d-name]').textContent = v('name') + ', ' + v('tel');
+      const done = q('#done');
+      q('[data-d-house]').textContent = v('house') ? 'Dům ' + v('house') : 'zatím nevybraný'; q('[data-d-part]').textContent = q('[name=part]:checked', form).value; q('[data-d-name]').textContent = v('name') + ', ' + v('tel');
       form.hidden = true; done.hidden = false; q('h2', done).focus(); });
   }
   /* situation + card + table */
@@ -48,6 +47,8 @@ window.BLATEC={"houses":[{"id":1,"type":"patrovy","plot":612,"price":9890000,"st
   /* phones: the plan is turned a quarter; its numbers are turned back with an SVG rotation (CSS transforms on SVG groups are unreliable in Safari) */
   const mq = matchMedia('(max-width:760px)'), up = () => qa('.pl .pin').forEach(g => { const c = q('circle', g), t = q('text', g); mq.matches ? t.setAttribute('transform', `rotate(-90 ${c.getAttribute('cx')} ${c.getAttribute('cy')})`) : t.removeAttribute('transform'); });
   up(); mq.addEventListener ? mq.addEventListener('change', up) : mq.addListener(up);
+  /* the map is there at once as a small blurred copy; the sharp photograph fades in over it as soon as it is decoded */
+  qa('.plan').forEach(p => { const pic = new Image(), ok = () => p.classList.add('ok'); pic.src = q('.aer', p).getAttribute('href'); (pic.decode ? pic.decode() : Promise.reject()).then(ok, () => { pic.complete ? ok() : (pic.onload = pic.onerror = ok); }); });
   /* toast, favourites, compare, filters */
   const toast = q('#toast'); let tt; const say = t => { toast.textContent = t; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 3500); };
   qa('[data-pdf]').forEach(b => b.addEventListener('click', () => say(b.dataset.pdf === 'standardy' ? 'PDF se standardy doplníme po dodání podkladů' : `PDF karta domu ${b.dataset.pdf} bude k dispozici po dodání podkladů`)));
@@ -124,14 +125,9 @@ window.BLATEC={"houses":[{"id":1,"type":"patrovy","plot":612,"price":9890000,"st
   gsap.set(TXu, { y: 30, opacity: 0 });
   ScrollTrigger.batch(TXu, { start: 'top 94%', once: true, onEnter: b => gsap.to(b, { y: 0, opacity: 1, duration: 1.1, ease: E, stagger: .08, overwrite: true, clearProps: 'transform,opacity' }) });
   /* the site plan draws itself like a drawing */
-  qa('.plan').forEach(p => { const box = p.closest('.pl') || p, im = q('.aer', p), pic = new Image(); let seen = false, ready = false;
-    box.classList.add('ld'); pic.src = im.getAttribute('href'); (pic.decode ? pic.decode() : Promise.reject()).catch(() => new Promise(r => { pic.complete ? r() : (pic.onload = pic.onerror = r); })).then(() => { ready = true; go(); });
-    const go = () => { if (!seen || !ready || p.classList.contains('drawn')) return; box.classList.remove('ld');
-      gsap.timeline({ onComplete: () => { p.classList.add('drawn'); gsap.set(qa('*', p), { clearProps: 'all' }); } })
-        .fromTo(qa('.aer, .shade', p), { opacity: 0 }, { opacity: 1, duration: .7, ease: 'power1.out' })
-        .fromTo(qa('.lot', p), { opacity: 0, fillOpacity: 0 }, { opacity: 1, fillOpacity: 1, duration: .6, ease: 'none', stagger: .03 }, .35)
-        .fromTo(qa('.pin circle, .pin text', p), { opacity: 0 }, { opacity: 1, duration: .45, ease: 'none', stagger: .025 }, .5); };
-    const run = () => { seen = true; go(); };
+  qa('.plan').forEach(p => { const run = () => gsap.timeline({ onComplete: () => { p.classList.add('drawn'); gsap.set(qa('.lot, .pin circle, .pin text', p), { clearProps: 'all' }); } })
+        .fromTo(qa('.lot', p), { opacity: 0, fillOpacity: 0 }, { opacity: 1, fillOpacity: 1, duration: .6, ease: 'none', stagger: .03 })
+        .fromTo(qa('.pin circle, .pin text', p), { opacity: 0 }, { opacity: 1, duration: .45, ease: 'none', stagger: .025 }, .2);
     below(p) ? ScrollTrigger.create({ trigger: p.closest('.pl') || p, start: 'top 85%', once: true, onEnter: run }) : gsap.delayedCall(T0 + .3, run); });
   /* situation card: a quiet change */
   if (card) { const ci = q('img', card); let first = true;

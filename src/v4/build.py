@@ -30,7 +30,7 @@ for f in os.listdir(os.path.join(V2, "img")):
     if not f.startswith("cloud") and "-thumb" not in f: shutil.copy2(os.path.join(V2, "img", f), os.path.join(OUT, "img", f))
 for f in ("gsap.min.js", "ScrollTrigger.min.js"): shutil.copy2(os.path.join(V2, "js", f), os.path.join(OUT, "js", f))
 for f in ("inter-cz-latin.woff2", "inter-cz-latin-ext.woff2", "archivo-x-latin-600.woff2", "archivo-x-latin-ext-600.woff2"): shutil.copy2(os.path.join(HERE, "fonts", f), os.path.join(OUT, "fonts", f))
-for f in ("zrno.webp", "beton.webp"): shutil.copy2(os.path.join(HERE, f), os.path.join(OUT, "img", f))   # textures: plaster grain, concrete
+for f in ("zrno.webp",): shutil.copy2(os.path.join(HERE, f), os.path.join(OUT, "img", f))   # textures: plaster grain, concrete
 CSS = re.sub(r"\s*\n\s*", "", re.sub(r"/\*.*?\*/", "", read(HERE, "style.css"), flags=re.S))
 alt = lambda n: f"HP DOMY Blatec – {CAPTION[n]}"
 WS = {}
@@ -60,6 +60,13 @@ def cta(h=None, text=ACT, cls=""): return f'<a class="cta {cls}" href="#prohlidk
 def seal(k, cls=""): return f'<span class="seal {cls}" aria-hidden="true"><svg class="seal__ring" viewBox="0 0 120 120"><defs><path id="seal-{k}" d="M60 60m-47 0a47 47 0 1 1 94 0a47 47 0 1 1-94 0"/></defs><text><textPath href="#seal-{k}" textLength="292" lengthAdjust="spacing">Blatec · Haná · HP DOMY · 14 domů ·</textPath></text></svg>{EMB}</span>'
 st = lambda h: f'<span class="st st--{h["status"]}">{STATUS[h["status"]]}</span>'
 sys.path.insert(0, HERE); import situace
+def _lq():
+    import io, base64
+    from PIL import Image
+    with Image.open(os.path.join(OUT, "img", "aerial-800.webp")) as im:
+        o = io.BytesIO(); im.convert("RGB").resize((64, 36), Image.LANCZOS).save(o, "WEBP", quality=60)
+    return "data:image/webp;base64," + base64.b64encode(o.getvalue()).decode()
+situace.LQ = _lq()
 plan = lambda hl=None: situace.plan(HOUSES, STATUS, price, hl)
 def situ(pics=None):
     h = FREE[0]; pics = pics or {k: v["img"] for k, v in TYPES.items()}; pic = pics[h["type"]]; leg = "".join(f'<span class="st st--{k}">{v}</span>' for k, v in STATUS.items())
@@ -71,19 +78,21 @@ def table(hs, tools=False):
         r += f'<tr data-id="{i}" class="r--{h["status"]}"><th scope="row"><b>Dům {i}</b></th><td data-l="Typ">{h["label"]}</td><td data-l="Dispozice">{h["disp"]}</td><td data-l="Užitná plocha">{area(h["area"])}</td><td data-l="Pozemek">{area(h["plot"])}<span class="s zd">Zahrada na {h["garden"]}</span></td><td class="c-st" data-l="Stav">{st(h)}</td><td data-l="Cena"><b>{price(h)}</b></td><td class="c-de" data-l="Detail"><span class="dcell"><a class="lnk" href="dum-{i}.html">Detail<span class="sr"> domu {i}</span></a>{t}</span></td><td class="c-pr">{"" if h["status"] == "prodany" else cta(i, "Prohlídka", "row-cta").replace('class="cta row-cta"', 'class="row-cta"')}</td></tr>'
     return '<div class="tw"><table class="tb"><thead><tr>' + "".join(f'<th scope="col">{c}</th>' for c in C) + f'<th scope="col"><span class="sr">Prohlídka</span></th></tr></thead><tbody>{r}</tbody></table></div>'
 def visit(house=None, page="", pic="carport"):
-    opts = f'<label class="any"><input type="radio" name="house" value=""{"" if house else " checked"}><span>Zatím nevím</span></label>' + "".join(f'<label><input type="radio" name="house" value="{h["id"]}"{" checked" if h["id"] == house else ""}><span class="h--{h["status"]}"><i class="sr">Dům </i>{h["id"]}{"<i class=sr>, " + STATUS[h["status"]] + "</i>" if h["status"] != "volny" else ""}</span></label>' for h in HOUSES if h["status"] != "prodany")
+    """Visit form as a sheet of rows: label on the left, the answer on the line; no boxes. Sold houses are not offered."""
     tag = "h1" if page == "kontakt" else "h2"
-    topic = '<fieldset><legend>S čím vám pomůžeme</legend><div class="rad">' + "".join(f'<label><input type="radio" name="topic" value="{v}"{" checked" if k == 0 else ""}><span>{t}</span></label>' for k, (v, t) in enumerate((("prohlidka", "Prohlídka"), ("cena", "Cena a dostupnost"), ("financovani", "Financování"), ("jine", "Jiný dotaz")))) + "</div></fieldset>" if page == "kontakt" else ""
-    parts = "".join(f'<label><input type="radio" name="part" value="{v}"{" checked" if k == 0 else ""}><span>{v}</span></label>' for k, v in enumerate(("kdykoli", "dopoledne", "odpoledne", "podvečer")))
+    rad = lambda name, items, sel: "".join(f'<label><input type="radio" name="{name}" value="{v}"{" checked" if v == sel else ""}><span{c}>{t}</span></label>' for v, t, c in items)
+    row = lambda k, label, body, note="": f'<div class="fr" role="radiogroup" aria-labelledby="l-{k}"><span class="fr__l" id="l-{k}">{label}</span><div class="fr__c"><div class="pick">{body}</div>{note}</div></div>'
+    hs = [("", "Zatím nevím", ' class="any"')] + [(str(h["id"]), f'<i class="sr">Dům </i>{h["id"]}' + (f'<i class="sr">, {STATUS[h["status"]]}</i>' if h["status"] != "volny" else ""), f' class="h--{h["status"]}"') for h in HOUSES if h["status"] != "prodany"]
+    topic = row("topic", "Téma", rad("topic", [(v, t, "") for v, t in (("prohlidka", "Prohlídka"), ("cena", "Cena a dostupnost"), ("financovani", "Financování"), ("jine", "Jiný dotaz"))], "prohlidka")) if page == "kontakt" else ""
+    when = row("part", "Kdy", rad("part", [(v, v, "") for v in ("kdykoli", "dopoledne", "odpoledne", "podvečer")], "kdykoli"))
+    field = lambda n, label, attrs: f'<label class="fr f"><span class="fr__l">{label}</span><input name="{n}" {attrs}></label>'
     crumb = crumbs([("Kontakt", None)]) if page == "kontakt" else ""
     return f'''<section class="vis{" vis--k" if page == "kontakt" else ""}" id="prohlidka" aria-labelledby="vis-t"><div class="vis__l">{crumb}<{tag} id="vis-t">{"Kontakt, prohlídka" if page == "kontakt" else "Domluvte si prohlídku"}</{tag}><p class="p">Prodejce vám ukáže pozemek na místě, projde s&nbsp;vámi půdorysy a&nbsp;poradí s&nbsp;financováním.</p>
-<ol class="steps"><li>Vyberete dům, den a část dne.</li><li>Prodejce Pavel Čundrla se vám ozve a&nbsp;potvrdí čas.</li><li>Sejdete se v&nbsp;Blatci přímo na pozemku.</li></ol><a class="tel" href="tel:{TEL}">{TEL_TXT}</a>{ph(pic, "32", "(min-width:1000px) 42vw, 1px")}</div>
-<div class="vis__r"><form class="fm" id="visit" novalidate data-page="{page}">{topic}<fieldset class="hs"><legend>Dům</legend><div class="rad rad--d">{opts}</div><p class="s">Tečka označuje dům v&nbsp;rezervaci.</p></fieldset>
-<div class="fm2"><label class="f"><span>Preferovaný den</span><input name="day" type="date"></label><fieldset><legend>Část dne</legend><div class="rad">{parts}</div></fieldset></div>
-<div class="fm2"><label class="f"><span>Jméno</span><input name="name" autocomplete="name" required></label><label class="f"><span>Telefon</span><input name="tel" type="tel" autocomplete="tel" required></label></div>
-<label class="f"><span>E-mail (nepovinný)</span><input name="email" type="email" autocomplete="email"></label><label class="f"><span>Poznámka (nepovinná)</span><textarea name="msg" rows="3" placeholder="Kdy se vám hodí prohlídka?"></textarea></label>
-<label class="agree"><input type="checkbox" name="ok" required><span>Souhlasím, aby mě prodejce kvůli prohlídce kontaktoval. Údaje použijeme jen k&nbsp;vyřízení dotazu.</span></label><div><button class="cta" type="submit">{ACT}</button></div></form>
-<div class="done" id="done" hidden><h2 tabindex="-1">Děkujeme</h2><p>Prodejce se vám brzy ozve. Spěcháte? Volejte <a href="tel:{TEL}">{TEL_TXT}</a>.</p><dl class="kv"><div><dt>Dům</dt><dd data-d-house></dd></div><div><dt>Den</dt><dd data-d-day></dd></div><div><dt>Část dne</dt><dd data-d-part></dd></div><div><dt>Kontakt</dt><dd data-d-name></dd></div></dl><p class="s">Ukázka: formulář zatím nikam neodesílá</p></div></div></section>'''
+<ol class="steps"><li>Vyberete dům a&nbsp;kdy se vám to hodí.</li><li>Prodejce Pavel Čundrla se vám ozve a&nbsp;potvrdí čas.</li><li>Sejdete se v&nbsp;Blatci přímo na pozemku.</li></ol><a class="tel" href="tel:{TEL}">{TEL_TXT}</a>{ph(pic, "32", "(min-width:1000px) 42vw, 1px")}</div>
+<div class="vis__r"><form class="fm" id="visit" novalidate data-page="{page}">{topic}{row("house", "Dům", rad("house", hs, str(house) if house else ""), '<p class="s fr__n">Tečka: dům v&nbsp;rezervaci</p>')}
+{field("name", "Jméno", 'autocomplete="name" placeholder="Jméno a příjmení" required')}{field("tel", "Telefon", 'type="tel" autocomplete="tel" placeholder="+420" required')}{field("email", "E-mail <span class=s>nepovinný</span>", 'type="email" autocomplete="email" placeholder="vas@email.cz"')}{when}
+<div class="fr fr--end"><label class="agree"><input type="checkbox" name="ok" required><span>Souhlasím, aby mě prodejce kvůli prohlídce kontaktoval. Údaje použijeme jen k&nbsp;vyřízení dotazu.</span></label><button class="cta" type="submit">{ACT}</button></div></form>
+<div class="done" id="done" hidden><h2 tabindex="-1">Děkujeme</h2><p>Prodejce se vám brzy ozve. Spěcháte? Volejte <a href="tel:{TEL}">{TEL_TXT}</a>.</p><dl class="kv"><div><dt>Dům</dt><dd data-d-house></dd></div><div><dt>Kdy</dt><dd data-d-part></dd></div><div><dt>Kontakt</dt><dd data-d-name></dd></div></dl><p class="s">Ukázka: formulář zatím nikam neodesílá</p></div></div></section>'''
 def crumbs(items): return '<nav class="crumbs" aria-label="Drobečková navigace"><a href="index.html">Blatec</a>' + "".join(f'<span aria-hidden="true">/</span>' + (f'<a href="{u}">{t}</a>' if u else f"<span>{t}</span>") for t, u in items) + "</nav>"
 def watch(preset, head, text, house=None):
     c = "".join(f'<button type="button" data-wt="{k}" aria-pressed="{str(k in preset).lower()}">{n if not (house and k == "dum") else f"Uvolnění domu {house}"}</button>' for k, n in WD_TOPICS)
