@@ -78,6 +78,14 @@ window.BLATEC={"houses":[{"id":1,"type":"patrovy","plot":612,"price":9890000,"st
   const lb = q('#lbx'); let L = [], k = 0; const at = i => { k = (i + L.length) % L.length; const b = L[k], im = q('img', lb); im.src = b.src; im.alt = b.alt; q('[data-lc]').textContent = b.cap; q('[data-ln]').textContent = `${k + 1} / ${L.length}`; };
   qa('[data-zoom]').forEach(b => b.addEventListener('click', () => { const V = qa('[data-zoom]').filter(x => x.offsetParent); L = V.map(x => ({ src: x.dataset.src, cap: x.dataset.cap, alt: q('img', x).alt })); at(V.indexOf(b)); show(lb); }));
   qa('[data-int]').forEach(b => b.addEventListener('click', () => { L = JSON.parse(b.dataset.int); at(0); show(lb); }));
+  /* house gallery: one large picture, arrows, thumbnails, swipe; the picture opens the lightbox at the same photo */
+  qa('.dg').forEach(g => { const P = JSON.parse(g.dataset.g), im = q('.dg__m img', g), n = q('.dg__n', g), T = qa('.dg__t button', g); let c = 0;
+    const set = j => { c = (j + P.length) % P.length; const d = P[c]; im.style.opacity = .35; const pre = new Image(); pre.srcset = d.ss; pre.sizes = im.sizes; pre.src = d.s; const sw = () => { im.srcset = d.ss; im.src = d.s; im.alt = d.a; im.style.opacity = ''; }; pre.decode ? pre.decode().then(sw, sw) : (pre.onload = sw);
+      n.textContent = `${c + 1} / ${P.length}`; T.forEach((t, k) => t.setAttribute('aria-current', k === c)); };
+    qa('[data-gs]', g).forEach(b => b.addEventListener('click', () => set(c + +b.dataset.gs))); T.forEach(t => t.addEventListener('click', () => set(+t.dataset.k)));
+    q('[data-gz]', g).addEventListener('click', () => { L = P.map(d => ({ src: d.z, cap: d.c, alt: d.a })); at(c); show(lb); });
+    let x0 = null; const m = q('.dg__m', g); m.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') x0 = e.clientX; }); m.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { set(c + (dx < 0 ? 1 : -1)); m.dataset.sw = 1; setTimeout(() => delete m.dataset.sw, 50); } });
+    q('[data-gz]', g).addEventListener('click', e => { if (m.dataset.sw) e.stopImmediatePropagation(); }, true); });
   q('[data-lp]').addEventListener('click', () => at(k - 1)); q('[data-lx]').addEventListener('click', () => at(k + 1));
   addEventListener('keydown', e => { if (open !== lb) return; if (e.key === 'ArrowRight') at(k + 1); if (e.key === 'ArrowLeft') at(k - 1); });
   let tx; lb.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true }); lb.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) at(k + (d < 0 ? 1 : -1)); });
