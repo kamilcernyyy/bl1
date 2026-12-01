@@ -23,3 +23,9 @@ v5 přebírá **layout a vizuální jazyk šablony North** (northarch.framer.web
 ## v6 (30. 11. večer)
 Stejný obsah a rozvržení jako v5, ale architektonicky: žádné zaoblené rohy ani plné karty. Plochy oddělují tenké linky, grafitová linka 2 px označuje aktivní nebo důležité (vybraná záložka, karta v hero, popisky domů). Čísla v buňkách mezi linkami, kroky prohlídky jako číslované řádky 01–03.
 Pohyb (GSAP + ScrollTrigger): úvodní fotka se odkryje odspodu a zmenšuje se z 1,18, karta s nápisem vyjede, fotka se při scrollu posouvá. Čísla se napočítají, linky se kreslí zleva, buňky/kroky/domy najíždějí postupně, velké fotky se odkrývají a jemně plují. Přepnutí záložky odkryje fotku zleva a zvedne kartu. Zbytek (mapa, karty, prolínačka, přechody stránek, hlavička) jako ve v4.
+
+## Barvy (1. 12.)
+Značkové barvy **oranžová #FF6700** a **šedá #6D6E71** nad materiálovou paletou (omítka, kámen, modřín, grafit zůstávají).
+- Oranžová je jediný akcent: hlavní tlačítka (s grafitovým písmem – bílé by mělo kontrast jen 2,9 : 1), horní hrany karet, vybraná záložka, značky kroků, vybraný dům v mapě, stav „volný“. Nikdy jako drobný text na světlém podkladu.
+- Šedá je doplňkový text (4,8 : 1 na omítce), popisky a tiché linky.
+- Hover hlavního tlačítka: grafit se vysune zleva, text zbělá.
