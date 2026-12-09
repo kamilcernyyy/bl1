@@ -1,0 +1,6 @@
+:HL["/nova-verze/img/uvod-sk-1600.webp","image",{"fetchPriority":"high","imageSrcSet":"/nova-verze/img/uvod-sk-800.webp 800w, /nova-verze/img/uvod-sk-1600.webp 1600w","imageSizes":"(max-width:720px) 800px, 1240px"}]
+:HL["/nova-verze/fonts/archivo-x-latin-600.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/nova-verze/fonts/inter-cz-latin.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"/_not-found","h":64,"c":"$Q2"}]]
+0:{"b":"nvMdV3nhPIrUUoz2uWCEe","t":{"t":{"s":"","h":16,"c":"$Q1"}}}

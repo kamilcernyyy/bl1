@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/nova-verze",
+      "destination": "/nova-verze/",
+      "permanent": false
+    },
+    {
       "source": "/v4",
       "destination": "/v4/",
       "permanent": false
