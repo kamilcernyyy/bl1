@@ -1,75 +1,80 @@
-import { Axo, Logo, Pudorys, Sipka, Situace, Wordmark } from "@/components/Draw";
+import { Logo, Pudorys, Sipka, Situace, Wordmark } from "@/components/Draw";
 import Motion from "@/components/Motion";
 import { html } from "@/lib/staticky";
 import {
-  CESTY, DOMY, KIT, KROKY, MAIL, MIN_CENA, POZEMKY, PUDORYS_A, PUDORYS_B, REZERVACE, TEL, TEL_TXT, TYPY, V6, VOLNE,
-  kc, nb, typPocet, typRozsah, zahrada,
+  CESTY, DOMY, KIT, MAIL, MIN_CENA, POZEMKY, PUDORYS_A, PUDORYS_B, TEL, TEL_TXT, TYPY, V6, VOLNE,
+  kc, nb, typPocet, typRozsah, zahrada, type Dum,
 } from "@/lib/data";
 
 const BASE = "/nova-verze";
 const img = (n: string) => `${BASE}/img/${n}`;
 const srcset = (n: string) => `${img(`${n}-800.webp`)} 800w, ${img(`${n}-1600.webp`)} 1600w`;
-const H8 = DOMY[7];
-const H4 = DOMY[3];
+const nr = (id: number) => String(id).padStart(2, "0");
+const STAV = { volny: "Volný", rezervace: "Rezervace", prodany: "Prodáno" } as const;
 
+// Data pro klientskou část (detail domu, poptávka)
 const DATA_DOMU = DOMY.map((d) => ({
-  id: d.id, typ: TYPY[d.typ].label, disp: TYPY[d.typ].disp, plocha: String(TYPY[d.typ].plocha).replace(".", ","),
-  pozemek: d.pozemek, cena: d.cena ? kc(d.cena) : "na dotaz", zahrada: zahrada(d.id), stav: d.stav,
+  id: d.id, typ: d.typ, label: TYPY[d.typ].label, disp: TYPY[d.typ].disp, plocha: String(TYPY[d.typ].plocha).replace(".", ","),
+  pozemek: d.pozemek, cena: d.cena ? kc(d.cena) : "Cena na dotaz", zahrada: zahrada(d.id), stav: d.stav,
 }));
 
-function Ticker() {
-  const t = [`${VOLNE.length} volných domů`, `od ${MIN_CENA} mil. Kč`, `pozemky ${POZEMKY}`, "15 minut do Olomouce", "2 stání u každého domu", "zděné domy, tepelné čerpadlo"];
-  const jedna = t.map((s, i) => (
-    <span key={i} className="tk__i"><span>{s.toUpperCase()}</span><i /></span>
-  ));
+// Náčrt, který se po příjezdu plynule promění ve vizualizaci
+function Promena({ n, alt, sizes, eager = false, className = "" }: { n: string; alt: string; sizes: string; eager?: boolean; className?: string }) {
   return (
-    <div className="tk">
-      <p className="vh">{t.join(", ")}</p>
-      <div className="tk__t" aria-hidden="true">{jedna}{jedna}</div>
+    <div className={`pm ${className}`} data-pm>
+      <img className="pm__sk" src={img(`${n}-sk-1600.webp`)} srcSet={srcset(`${n}-sk`)} sizes={sizes} width={1600} height={900} alt="" aria-hidden="true"
+        {...(eager ? { fetchPriority: "high" as const } : { loading: "lazy" as const, decoding: "async" as const })} />
+      <img className="pm__ph" src={img(`${n}-1600.webp`)} srcSet={srcset(n)} sizes={sizes} width={1600} height={900} alt={alt} decoding="async"
+        {...(eager ? {} : { loading: "lazy" as const })} />
+      <span className="pm__tag" aria-hidden="true"><b>NÁČRT</b><b>VIZUALIZACE</b></span>
     </div>
   );
 }
 
-function Vykres({ k, className }: { k: string; className?: string }) {
-  return <div className={className} dangerouslySetInnerHTML={{ __html: V[k] }} />;
+function Karta({ d }: { d: Dum }) {
+  const t = TYPY[d.typ];
+  const volny = d.stav === "volny";
+  return (
+    <li className={`hk hk--${d.stav}`} data-id={d.id} data-typ={d.typ} data-stav={d.stav}>
+      <span className="hk__n">{nr(d.id)}</span>
+      <div className="hk__b">
+        <p className="hk__t"><b>{t.label} {t.disp}</b><span>{String(t.plocha).replace(".", ",")} m²</span></p>
+        <p className="hk__m">Pozemek {d.pozemek} m² · zahrada na {zahrada(d.id)}</p>
+        <p className="hk__c">{d.cena ? kc(d.cena) : "Cena na dotaz"}</p>
+      </div>
+      <span className={`hk__s hk__s--${d.stav}`}>{STAV[d.stav]}</span>
+      <div className="hk__a">
+        <button type="button" className="hk__d" data-detail={d.id}>Detail domu<Sipka /></button>
+        {volny && (
+          <button type="button" className="hk__p" data-pridat={d.id} aria-pressed="false" aria-label={`Přidat dům č. ${d.id} do poptávky`}>
+            <span className="hk__p-off">+ Do poptávky</span><span className="hk__p-on">✓ V poptávce</span>
+          </button>
+        )}
+      </div>
+    </li>
+  );
 }
-let V: Record<string, string> = {};
 
 export default async function Page() {
-  V = {
-    s1: await html(<Situace id="s1" />), s2: await html(<Situace rot id="s2" />), s3: await html(<Situace mini id="s3" />),
+  const V = {
+    s1: await html(<Situace id="s1" />),
+    s2: await html(<Situace rot id="s2" />),
     pa: await html(<Pudorys mistnosti={PUDORYS_A} w={115} h={90} hot={0} sc={4.4} popis="Půdorys přízemí patrového domu. Obývací pokoj s kuchyní má 42,8 m²." fid="ink1" />),
-    pb: await html(<Pudorys mistnosti={PUDORYS_B} w={140} h={90} hot={7} sc={3.4} popis="Půdorys přízemního domu. Ložnice má 14,6 m², obývací pokoj s kuchyní 44,6 m²." fid="ink2" />),
+    pb: await html(<Pudorys mistnosti={PUDORYS_B} w={140} h={90} hot={0} sc={3.4} popis="Půdorys přízemního domu. Obývací pokoj s kuchyní má 44,6 m²." fid="ink2" />),
+    pa2: await html(<Pudorys mistnosti={PUDORYS_A} w={115} h={90} hot={0} sc={4.4} popis="Půdorys přízemí patrového domu. Obývací pokoj s kuchyní má 42,8 m²." fid="ink3" />),
+    pb2: await html(<Pudorys mistnosti={PUDORYS_B} w={140} h={90} hot={0} sc={3.4} popis="Půdorys přízemního domu. Obývací pokoj s kuchyní má 44,6 m²." fid="ink4" />),
     wm: await html(<Wordmark />),
-    patrovy: await html(<Axo druh="patrovy" />), prizemni: await html(<Axo druh="prizemni" />), pozemek: await html(<Axo druh="pozemek" />), zahrada: await html(<Axo druh="zahrada" />),
   };
-  const bunky: [string, string, "patrovy" | "prizemni" | "pozemek" | "zahrada", string, string][] = [
-    ["PATROVÝ", "01", "patrovy", "5+kk · 142,6 m²", `Obytné přízemí s pracovnou, ložnice v patře. ${typPocet("patrovy")} domů, pozemky ${typRozsah("patrovy")}.`],
-    ["PŘÍZEMNÍ", "02", "prizemni", "4+kk · 118,4 m²", `Všechno na jednom podlaží, bez schodů. ${typPocet("prizemni")} domů, pozemky ${typRozsah("prizemni")}.`],
-    ["POZEMKY", "03", "pozemek", POZEMKY, "Každý dům má vlastní zahradu a dvě parkovací stání přímo u domu."],
-    ["ZAHRADA", "04", "zahrada", "zahrady na jih", "Domy 08–14 mají zahradu na jih, domy 01–07 na sever. Vyberte si podle toho, kde chcete mít slunce."],
-  ];
-  const radky: [string, string, string][] = [
-    ["Volných domů", String(VOLNE.length), "M4 20V10l8-6 8 6v10zM9 20v-6h6v6"],
-    ["V rezervaci", String(REZERVACE.length), "M6 3h12v18l-6-4-6 4z"],
-    ["Zahrady na jih", "08–14", "M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"],
-    ["Stání u domu", "2", "M3 16V11l2-5h14l2 5v5zM3 16v3h3v-3M18 16v3h3v-3M6.5 13h1M16.5 13h1"],
-  ];
-  const kresby = [
-    <Vykres className="sa" key="a" k="s3" />,
-    <div className="sa sa--ph" key="b">
-      <img src={img("vstup-sk-800.webp")} srcSet={srcset("vstup-sk")} sizes="(max-width:720px) 92vw, 520px" width={800} height={450} alt="Náčrt vstupu patrového domu s dřevěným obkladem" loading="lazy" decoding="async" />
-      <span className="tag"><b>PAVEL ČUNDRLA</b>IMPULS REALITY · PRODEJCE</span>
-    </div>,
-    <div className="sa sa--rt" key="c">
-      <svg viewBox="0 0 400 260" aria-hidden="true">
-        <rect x="40" y="30" width="320" height="200" className="plot" />
-        <path d="M120 70h120v90H120z" className="wall" />
-        <path d="M60 210l60-50 90 20 70-120 50 40" className="route" pathLength={1} />
-        {[[60, 210], [120, 160], [210, 180], [280, 60], [330, 100]].map(([x, y]) => <rect key={x} x={x - 7} y={y - 7} width="14" height="14" className="node" />)}
-      </svg>
-      <div className="lp"><p>NA POZEMKU PROJDETE</p><ul><li>pozemek a orientaci</li><li>půdorysy domů</li><li>financování</li><li>termíny stavby</li></ul></div>
-    </div>,
+  const Vykres = ({ k, className }: { k: keyof typeof V; className?: string }) => <div className={className} dangerouslySetInnerHTML={{ __html: V[k] }} />;
+  const volnePatrove = VOLNE.filter((d) => d.typ === "patrovy").length;
+  const volnePrizemni = VOLNE.filter((d) => d.typ === "prizemni").length;
+  const typy = [
+    { k: "patrovy" as const, n: "ulice", alt: "Vizualizace patrového domu s krytým stáním", pl: "pa" as const, vol: volnePatrove,
+      txt: "Obytné přízemí s obývacím pokojem, kuchyní a pracovnou. V patře ložnice se šatnou, dva pokoje a koupelna.",
+      fakta: [["Dispozice", "5+kk"], ["Užitná plocha", "142,6 m²"], ["Pozemky", typRozsah("patrovy")], ["Domů v ulici", String(typPocet("patrovy"))]] },
+    { k: "prizemni" as const, n: "typb", alt: "Vizualizace přízemního domu s dřevěným obkladem", pl: "pb" as const, vol: volnePrizemni,
+      txt: "Všechny místnosti na jednom podlaží, bez schodů. Obývací pokoj s kuchyní 44,6 m², ložnice se šatnou a dva pokoje.",
+      fakta: [["Dispozice", "4+kk"], ["Užitná plocha", "118,4 m²"], ["Pozemky", typRozsah("prizemni")], ["Domů v ulici", String(typPocet("prizemni"))]] },
   ];
 
   return (
@@ -89,173 +94,124 @@ export default async function Page() {
 
       <div className="frame">
         <span className="rul rul--l" aria-hidden="true" /><span className="rul rul--r" aria-hidden="true" />
-        <header className="hd row">
-          <a className="hd__logo c" href={`${BASE}/`}><Logo /><b>BLATEC</b><small>HP DOMY</small></a>
+        <header className="hd">
+          <a className="hd__logo" href={`${BASE}/`}><Logo /><b>BLATEC</b><small>HP DOMY</small></a>
           <nav className="hd__nav" aria-label="Hlavní">
-            <a className="c" href="#domy">DOMY<i /></a><a className="c" href="#situace">SITUACE<i /></a><a className="c" href="#lokalita">LOKALITA<i /></a>
-            <a className="c" href={`${V6}standardy.html`}>STANDARDY<i /></a><a className="c c--o" href="#prohlidka">PROHLÍDKA<Sipka /></a>
+            <a href="#domy">Domy</a><a href="#typy">Typy domů</a><a href="#lokalita">Lokalita</a><a href="#poptavka">Prohlídka</a>
           </nav>
-          <button className="hd__m c" type="button" aria-expanded="false" aria-controls="menu">MENU</button>
-          <a className="hd__mo c c--o" href="#prohlidka">PROHLÍDKA</a>
+          <a className="hd__pop" href="#poptavka"><span>POPTÁVKA</span><b className="pocet" data-pocet aria-label="vybraných domů">0</b></a>
+          <button className="hd__m" type="button" aria-expanded="false" aria-controls="menu">MENU</button>
         </header>
         <nav className="menu" id="menu" aria-label="Menu" inert>
-          <a href="#domy">Domy</a><a href="#situace">Situace</a><a href="#lokalita">Lokalita</a><a href={`${V6}standardy.html`}>Standardy</a><a href={`${V6}galerie.html`}>Galerie</a><a className="o" href="#prohlidka">Domluvit prohlídku</a>
-          <p className="lbl">PRODEJ · PAVEL ČUNDRLA</p><a className="menu__t" href={`tel:${TEL}`}>{TEL_TXT}</a>
+          <a href="#domy">Vybrat dům</a><a href="#typy">Typy domů</a><a href="#lokalita">Lokalita</a><a href="#poptavka" className="o">Poptávka a prohlídka</a>
+          <p className="lbl">PRODEJ · PAVEL ČUNDRLA, IMPULS REALITY</p><a className="menu__t" href={`tel:${TEL}`}>{TEL_TXT}</a>
         </nav>
 
         <main id="obsah">
+          {/* 1 · ÚVOD – co to je a jak koupit */}
           <section className="hero">
-            <div className="hero__art c" data-reveal>
+            <div className="hero__art">
               <span className="cr cr--tl" /><span className="cr cr--tr" /><span className="cr cr--bl" /><span className="cr cr--br" />
-              <div className="hero__img">
-                <img className="sk" src={img("uvod-sk-1600.webp")} srcSet={srcset("uvod-sk")} sizes="(max-width:720px) 800px, 1240px" width={1600} height={900} alt="Náčrt patrového domu v nové ulici v Blatci" fetchPriority="high" />
-                <img className="ph" src={img("uvod-1600.webp")} srcSet={srcset("uvod")} sizes="(max-width:720px) 800px, 1240px" width={1600} height={900} alt="" aria-hidden="true" decoding="async" loading="lazy" />
-                <span className="scan" aria-hidden="true"><b>NÁČRT</b><b>VIZUALIZACE</b></span>
-              </div>
-              <p className="meta meta--tl">LIST 01 · ULICE S PATROVÝMI DOMY</p>
-              <p className="meta meta--tr">[NAJEĎTE NA DŮM]</p>
-              <a className="pin" href={`${V6}dum-8.html`} style={{ left: "55%", top: "42%" }}>
-                <span className="call"><b>DŮM Č. 08</b>VOLNÝ · {H8.pozemek} M² · 5+KK</span>
-              </a>
+              <Promena n="uvod" eager className="pm--hero" sizes="(max-width:720px) 800px, 1240px" alt="Vizualizace patrového domu v nové ulici v Blatci" />
+              <p className="meta meta--tl">LIST 01 · NOVÁ ULICE V BLATCI</p>
             </div>
-            <div className="hero__bar row">
-              <h1 className="c d hero__h">14 rodinných domů v&nbsp;Blatci u&nbsp;Olomouce</h1>
-              <div className="hero__side">
-                <div className="row">
-                  <p className="c hero__t">{nb("Patrové a přízemní domy s vlastní zahradou, osm kilometrů od Olomouce. Zděné, s tepelným čerpadlem a dvěma stáními u domu. Stavíme my, HP DOMY.")}</p>
-                  <a className="c hero__cta" href="#situace"><span>VYBRAT DŮM</span><Sipka /></a>
+            <div className="hero__in">
+              <div className="hero__l">
+                <p className="lbl">BLATEC · 8 KM OD OLOMOUCE</p>
+                <h1 className="d hero__h">14 rodinných domů v&nbsp;Blatci</h1>
+              </div>
+              <div className="hero__r">
+                <p className="hero__t">{nb(`Patrové a přízemní domy s vlastní zahradou a dvěma stáními u domu. Volných je ${VOLNE.length}, ceny s pozemkem od ${MIN_CENA} mil. Kč.`)}</p>
+                <div className="hero__a">
+                  <a className="btnO" href="#domy"><span>VYBRAT DŮM</span><i /><Sipka /></a>
+                  <a className="btn" href="#poptavka"><span>DOMLUVIT PROHLÍDKU</span><i /><Sipka /></a>
                 </div>
-                <Ticker />
               </div>
             </div>
+            <ol className="jak" aria-label="Jak koupit dům v Blatci">
+              <li><a href="#domy"><span className="jak__n">01</span><b>Vyberte dům</b><span>{nb("Projděte volné domy v ulici a otevřete si jejich detail.")}</span></a></li>
+              <li><a href="#domy"><span className="jak__n">02</span><b>Přidejte do poptávky</b><span>{nb("Jeden dům nebo víc. Výběr vám tu zůstane.")}</span></a></li>
+              <li><a href="#poptavka"><span className="jak__n">03</span><b>Domluvte prohlídku</b><span>{nb("Prodejce se ozve a ukáže vám domy přímo na místě.")}</span></a></li>
+            </ol>
           </section>
 
-          <section className="intro row" aria-labelledby="t-intro">
-            <div className="intro__art c">
-              <div className="sun" aria-hidden="true"><i />{[[22, 74, 5], [41, 71, 3], [57, 77, 6], [66, 72, 3], [80, 75, 2], [33, 78, 4]].map(([l, t, w]) => <b key={l} style={{ left: `${l}%`, top: `${t}%`, width: w, height: w }} />)}</div>
-              <img src={img("typb-sk-800.webp")} srcSet={srcset("typb-sk")} sizes="(max-width:720px) 160vw, 66vw" width={1600} height={900} alt="Náčrt přízemního domu s dřevěným obkladem" loading="lazy" decoding="async" />
-              <span className="meta meta--bl">TYP B · PŘÍZEMNÍ 4+KK</span>
+          {/* 2 · KATALOG – situace + seznam domů */}
+          <section className="kat" id="domy" aria-labelledby="t-domy">
+            <div className="sh">
+              <div><p className="lbl">KROK 01 · VÝBĚR DOMU</p><h2 id="t-domy" className="d sp">Vyberte si dům v&nbsp;ulici</h2></div>
+              <p className="sh__t">{nb("Na situaci vidíte všech čtrnáct pozemků, volné domy jsou oranžové. Klikněte na dům nebo na kartu a otevře se detail s cenou a půdorysem.")}</p>
             </div>
-            <div className="intro__r">
-              <div className="intro__txt c">
-                <h2 id="t-intro" className="d d--m sp">{nb("Ulice čtrnácti domů na kraji Blatce. Zahrada za domem, dvě stání před ním a Olomouc za patnáct minut.")}</h2>
-                <a className="btn" href={`${V6}o-projektu.html`}><span>O PROJEKTU</span><i /><Sipka /></a>
+            <div className="fl" role="group" aria-label="Filtr domů">
+              <div className="fl__g">
+                <button type="button" className="fl__b is-on" data-typ="vse" aria-pressed="true">Všechny typy</button>
+                <button type="button" className="fl__b" data-typ="patrovy" aria-pressed="false">Patrové 5+kk</button>
+                <button type="button" className="fl__b" data-typ="prizemni" aria-pressed="false">Přízemní 4+kk</button>
               </div>
-              <div className="kit">
-                <div className="kit__h row"><span className="c lbl">STANDARD KAŽDÉHO DOMU</span><button className="c kit__a" type="button" aria-label="Předchozí" data-kit="-1">←</button><button className="c kit__a" type="button" aria-label="Další" data-kit="1">→</button></div>
-                <ul className="kit__l row">
-                  {KIT.map(([n, p]) => (
-                    <li className="kit__i c" key={n}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={p} fill="none" stroke="currentColor" strokeWidth="1.1" /></svg><span>{n.toUpperCase()}</span></li>
-                  ))}
-                </ul>
-                <p className="c lbl lbl--s">ZDĚNÁ STAVBA · ŽELEZOBETONOVÝ STROP · TEPELNÉ ČERPADLO · PODLAHOVÉ TOPENÍ · TROJSKLA</p>
-              </div>
+              <label className="fl__v"><input type="checkbox" data-jen-volne defaultChecked /><span>Jen volné domy</span></label>
+              <p className="fl__n" aria-live="polite"><span data-zobrazeno>{VOLNE.length}</span> z&nbsp;14 domů</p>
             </div>
-          </section>
-
-          <section className="types" id="domy" aria-labelledby="t-domy">
-            <div className="sh row">
-              <div className="c sh__l"><p className="lbl">DOMY</p><h2 id="t-domy" className="d sp">Dva typy domů, čtrnáct pozemků</h2></div>
-              <p className="c sh__r">{nb("Domy stojí v jedné nové ulici. Patrové mají pět pokojů, přízemní čtyři. Ceny jsou uvedené včetně pozemku.")}</p>
-            </div>
-            <div className="cells row">
-              {bunky.map(([a, n, k, t, p]) => (
-                <article className="cell c" key={n}>
-                  <header><span className="lbl">{a}</span><span className="lbl lbl--g">[{n}]</span></header>
-                  <Vykres k={k} className="iso-w" />
-                  <div className="cell__b"><h3 className="d d--s">{nb(t).toUpperCase()}</h3><p>{nb(p)}</p></div>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <section className="big c" aria-hidden="true">
-            <span className="cr cr--tl" /><span className="cr cr--tr" /><span className="cr cr--bl" /><span className="cr cr--br" />
-            <p className="big__h d"><span>Od náčrtu</span><br /><span>k&nbsp;vašemu domu</span></p>
-          </section>
-
-          <section className="map row" id="situace" aria-labelledby="t-situ">
-            <div className="map__l c">
-              <Vykres className="map__svg" k="s1" />
-              <Vykres className="map__svg map__svg--m" k="s2" />
-              <div className="note" aria-live="polite">
-                <div className="note__s">
-                  <p className="note__h">SITUACE</p>
-                  <p className="note__b" data-steps={JSON.stringify(["Čtrnáct pozemků ve dvou řadách. Mezi nimi nová ulice.", "Plochy pozemků od 529 do 728 m². Řada B má zahrady na jih.", "Oranžové domy jsou volné. Klikněte na dům a ukáže se jeho karta."])}>
-                    {nb("Oranžové domy jsou volné. Klikněte na dům a ukáže se jeho karta s cenou a půdorysem.")}
-                  </p>
-                  <p className="note__f">[KLIKNĚTE NA DŮM]</p>
+            <div className="kat__in">
+              <div className="kat__map">
+                <div className="kat__st">
+                  <Vykres className="map__svg" k="s1" />
+                  <details className="map__m">
+                    <summary>Zobrazit situaci ulice</summary>
+                    <Vykres k="s2" />
+                  </details>
+                  <div className="legend"><span><i className="lg lg--v" />Volný</span><span><i className="lg lg--r" />Rezervace</span><span><i className="lg lg--s" />Prodáno</span></div>
                 </div>
-                <div className="note__d" hidden />
-                <span className="note__bar" />
               </div>
-              <div className="legend"><span><i className="lg lg--v" />VOLNÝ</span><span><i className="lg lg--r" />REZERVACE</span><span><i className="lg lg--s" />PRODANÝ</span></div>
-            </div>
-            <div className="map__r">
-              <p className="c lbl map__k">VAŠE ULICE.<br />VÁŠ POZEMEK.<br />VÁŠ DŮM.</p>
-              <div className="c map__t"><h2 id="t-situ" className="d sp">Vyberte si dům v&nbsp;ulici</h2><p>{nb("Situace ukazuje všech čtrnáct pozemků, orientaci zahrad i to, kde budete parkovat.")}</p></div>
-              <ul className="srows">
-                {radky.map(([t, v, p]) => (
-                  <li className="row" key={t} data-v={v}><span className="c">{t}<b>{v}</b></span><span className="c ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={p} fill="none" stroke="currentColor" strokeWidth="1.2" /></svg></span></li>
-                ))}
+              <ul className="kat__l" aria-label="Domy v ulici">
+                {DOMY.map((d) => <Karta key={d.id} d={d} />)}
               </ul>
             </div>
           </section>
 
-          <section className="hs" aria-label="Typy domů a půdorysy">
-            <div className="hs__row row">
-              <div className="c hs__l"><span className="lbl lbl--g">[01]</span><h2 className="d sp">Patrový dům</h2></div>
-              <div className="c hs__m">
-                <div className="sheet">
-                  <Vykres k="pa" />
-                  <p className="tb"><b>PŮDORYS PŘÍZEMÍ</b><span>TYP A · 5+KK</span><span>142,6 M²</span><span>M 1:100</span></p>
-                </div>
-                <div className="hc">
-                  <p className="hc__h"><span>DŮM Č. 08</span><span className="st">VOLNÝ</span></p>
-                  <dl><div><dt>Cena s pozemkem</dt><dd>{kc(H8.cena as number)}</dd></div><div><dt>Pozemek</dt><dd>{H8.pozemek} m²</dd></div><div><dt>Dispozice</dt><dd>5+kk · 142,6 m²</dd></div><div><dt>Zahrada</dt><dd>{zahrada(8)}</dd></div></dl>
-                  <a className="hc__b" href="#prohlidka">DOMLUVIT PROHLÍDKU<Sipka /></a>
-                </div>
-              </div>
-              <div className="c hs__r"><p>{nb("Obývací pokoj s kuchyní má 42,8 m². V přízemí je i pracovna, v patře ložnice se šatnou, dva pokoje a koupelna.")}</p><a className="lnk" href={`${V6}dum-8.html`}><span>DETAIL DOMU Č. 08</span><Sipka /></a></div>
+          {/* 3 · TYPY DOMŮ */}
+          <section className="typy" id="typy" aria-labelledby="t-typy">
+            <div className="sh">
+              <div><p className="lbl">DVA TYPY DOMŮ</p><h2 id="t-typy" className="d sp">Patro, nebo všechno v&nbsp;přízemí</h2></div>
+              <p className="sh__t">{nb("Domy jsou zděné, s tepelným čerpadlem, podlahovým topením a trojskly. Liší se dispozicí a velikostí.")}</p>
             </div>
-            <div className="hs__row row">
-              <div className="c hs__l"><span className="lbl lbl--g">[02]</span><h2 className="d sp">Přízemní dům</h2></div>
-              <div className="c hs__m hs__m--b">
-                <div className="sheet sheet--s">
-                  <Vykres k="pb" />
-                  <p className="tb"><b>PŮDORYS</b><span>TYP B · 4+KK</span><span>118,4 M²</span><span>M 1:100</span></p>
+            {typy.map((t, i) => (
+              <article className={`typ${i % 2 ? " typ--r" : ""}`} key={t.k}>
+                <Promena n={t.n} sizes="(max-width:1023px) 100vw, 58vw" alt={t.alt} className="typ__img" />
+                <div className="typ__b">
+                  <p className="lbl lbl--g">[0{i + 1}]</p>
+                  <h3 className="d">{TYPY[t.k].label} dům</h3>
+                  <p className="typ__t">{nb(t.txt)}</p>
+                  <dl className="typ__f">{t.fakta.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+                  <button type="button" className="btnO" data-filtr={t.k}><span>ZOBRAZIT VOLNÉ ({t.vol})</span><i /><Sipka /></button>
                 </div>
-                <div className="chk">
-                  <p className="chk__h">DŮM Č. 04 · OD {MIN_CENA} MIL. KČ</p>
-                  <ul><li>Ložnice se šatnou 14,6 + 4,4 m²</li><li>Dva pokoje 11,8 a 11,6 m²</li><li>Pozemek {H4.pozemek} m², zahrada na {zahrada(4)}</li></ul>
+                <div className="typ__pl">
+                  <Vykres k={t.pl} />
+                  <p className="tb"><b>{i ? "PŮDORYS" : "PŮDORYS PŘÍZEMÍ"}</b><span>TYP {i ? "B" : "A"}</span><span>{TYPY[t.k].plocha.toString().replace(".", ",")} M²</span><span>M 1:100</span></p>
                 </div>
-              </div>
-              <div className="c hs__r"><p>{nb("Všechny místnosti na jednom podlaží, bez schodů. Ložnice se šatnou, dva pokoje a obývací pokoj s kuchyní 44,6 m².")}</p><a className="lnk" href={`${V6}dum-4.html`}><span>DETAIL DOMU Č. 04</span><Sipka /></a></div>
+              </article>
+            ))}
+          </section>
+
+          {/* 4 · STANDARD */}
+          <section className="std" aria-labelledby="t-std">
+            <div className="std__art">
+              <div className="sun" aria-hidden="true"><i />{[[22, 74, 5], [41, 71, 3], [57, 77, 6], [66, 72, 3], [80, 75, 2], [33, 78, 4]].map(([l, t, w]) => <b key={l} style={{ left: `${l}%`, top: `${t}%`, width: w, height: w }} />)}</div>
+              <img src={img("vstup-sk-800.webp")} srcSet={srcset("vstup-sk")} sizes="(max-width:1023px) 130vw, 60vw" width={1600} height={900} alt="Náčrt vstupu do patrového domu" loading="lazy" decoding="async" />
+            </div>
+            <div className="std__b">
+              <p className="lbl">STANDARD KAŽDÉHO DOMU</p>
+              <h2 id="t-std" className="d sp">Co dostanete v&nbsp;ceně</h2>
+              <ul className="kit">
+                {KIT.map(([n, p]) => (
+                  <li key={n}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={p} fill="none" stroke="currentColor" strokeWidth="1.1" /></svg><span>{n}</span></li>
+                ))}
+              </ul>
+              <a className="lnk" href={`${V6}standardy.html`}><span>VŠECHNY STANDARDY</span><Sipka /></a>
             </div>
           </section>
 
-          <section className="proc" aria-labelledby="t-proc">
-            <div className="sh row">
-              <div className="c sh__l"><p className="lbl">PROHLÍDKA</p><h2 id="t-proc" className="d sp">Jak probíhá prohlídka</h2></div>
-              <div className="c sh__r"><p>{nb("Prodej domů zajišťuje Impuls Reality. Prohlídka je nezávazná a probíhá přímo na pozemku v Blatci, kde uvidíte ulici, orientaci zahrad i okolí.")}</p><p className="lbl lbl--g">[POKRAČUJTE DOLŮ]</p></div>
-            </div>
-            <ol className="steps">
-              {KROKY.map(([t, p], i) => (
-                <li className={`step row${i % 2 ? " step--r" : ""}`} key={t}>
-                  <div className="c step__a">{kresby[i]}</div><div className="c step__e" />
-                  <div className="step__bar"><span className="step__n">0{i + 1}</span><h3 className="d">{t.toUpperCase()}</h3><p>{nb(p)}</p><i /></div>
-                  <span className="step__ln" aria-hidden="true" />
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section className="lok row" id="lokalita" aria-labelledby="t-lok">
-            <div className="c lok__art">
-              <span className="cir" aria-hidden="true" /><span className="bar" aria-hidden="true" />
-              <img src={img("terasa-sk-800.webp")} srcSet={srcset("terasa-sk")} sizes="(max-width:720px) 150vw, 64vw" width={1600} height={900} alt="Náčrt zahrady s terasou a bazénem u přízemního domu" loading="lazy" decoding="async" />
-            </div>
-            <div className="c lok__r">
+          {/* 5 · LOKALITA */}
+          <section className="lok" id="lokalita" aria-labelledby="t-lok">
+            <div className="lok__b">
               <p className="lbl">LOKALITA</p>
               <h2 id="t-lok" className="d sp">Olomouc za patnáct minut</h2>
               <p className="lok__t">{nb("Klid vesnice na Hané, město na dosah. Blatec leží osm kilometrů jižně od Olomouce, vlakem jste v centru za dvacet minut.")}</p>
@@ -263,51 +219,111 @@ export default async function Page() {
                 {CESTY.map((c, i) => (
                   <li key={c.misto}>
                     <details open={i === 0}>
-                      <summary><b>{c.misto.toUpperCase()}</b><span>{c.km} km</span><i aria-hidden="true" /></summary>
+                      <summary><b>{c.misto}</b><span>{c.km} km</span><i aria-hidden="true" /></summary>
                       <div><span>{c.pozn}</span><span>autem {c.auto} min</span>{c.vlak ? <span>vlakem {c.vlak} min</span> : null}</div>
                     </details>
                   </li>
                 ))}
               </ul>
             </div>
+            <div className="lok__art">
+              <span className="cir" aria-hidden="true" /><span className="bar" aria-hidden="true" />
+              <img src={img("terasa-sk-800.webp")} srcSet={srcset("terasa-sk")} sizes="(max-width:1023px) 140vw, 60vw" width={1600} height={900} alt="Náčrt zahrady s terasou u přízemního domu" loading="lazy" decoding="async" />
+            </div>
           </section>
 
-          <section className="viz c" aria-labelledby="t-viz">
-            <h2 id="t-viz" className="vh">Vizualizace patrového domu</h2>
-            <div className="viz__w" data-split>
-              <img className="ph" src={img("ulice-1600.webp")} srcSet={srcset("ulice")} sizes="100vw" width={1600} height={900} alt="Vizualizace patrového domu s krytým stáním v Blatci" loading="lazy" decoding="async" />
-              <img className="sk" src={img("ulice-sk-1600.webp")} srcSet={srcset("ulice-sk")} sizes="100vw" width={1600} height={900} alt="" aria-hidden="true" loading="lazy" decoding="async" />
-              <span className="scan scan--v"><b>NÁČRT</b><b>VIZUALIZACE</b>
-                <input className="viz__r" type="range" min={5} max={95} defaultValue={48} aria-label="Poměr náčrtu a vizualizace" />
-                <em aria-hidden="true">48 %</em>
-              </span>
+          {/* 6 · POPTÁVKA */}
+          <section className="pop" id="poptavka" aria-labelledby="t-pop">
+            <div className="pop__l">
+              <p className="lbl">KROK 03 · PROHLÍDKA</p>
+              <h2 id="t-pop" className="d sp">Domluvte si prohlídku</h2>
+              <ol className="pop__k">
+                <li><span>01</span><p><b>Pošlete poptávku</b>{nb("Vyberte domy a napište, kdy se vám prohlídka hodí.")}</p></li>
+                <li><span>02</span><p><b>Prodejce se ozve</b>{nb("Pavel Čundrla z Impuls Reality vám zavolá a potvrdí čas.")}</p></li>
+                <li><span>03</span><p><b>Prohlídka na pozemku</b>{nb("Sejdete se v Blatci přímo na místě. Projdete pozemek, půdorysy i financování.")}</p></li>
+              </ol>
+              <div className="pop__kontakt">
+                <p className="lbl">RADŠI HNED ZAVOLAT?</p>
+                <p><b>Pavel Čundrla</b> · Impuls Reality</p>
+                <a className="tel" href={`tel:${TEL}`}>{TEL_TXT}</a>
+                <a className="mail" href={`mailto:${MAIL}`}>{MAIL}</a>
+              </div>
             </div>
-            <p className="viz__cap row"><span className="c lbl">VIZUALIZACE · PATROVÝ DŮM S KRYTÝM STÁNÍM</span><span className="c lbl lbl--g">TÁHNĚTE ←→</span><a className="c lbl lnk" href={`${V6}galerie.html`}>GALERIE <Sipka /></a></p>
-          </section>
-
-          <section className="cta c" id="prohlidka" aria-labelledby="t-cta">
-            <span className="cd cd--1">[POZEMEK {H8.pozemek} M²]</span><span className="cd cd--2">[DŮM Č. 08]</span><span className="cd cd--3">[ZAHRADA · JIH]</span><span className="cd cd--4">[2 STÁNÍ]</span>
-            <h2 id="t-cta" className="d sp">Přijďte se podívat do Blatce</h2>
-            <p>{nb("Prohlídka je nezávazná a probíhá přímo na pozemku. Projdete ulici, půdorysy i financování.")}</p>
-            <div className="cta__b">
-              <a className="btnO" href={`${V6}kontakt.html`}><span>DOMLUVIT PROHLÍDKU</span><i /><Sipka /></a>
-              <a className="tel" href={`tel:${TEL}`}>{TEL_TXT}</a>
-            </div>
+            <form className="fm" noValidate data-form>
+              <fieldset className="fm__vyber">
+                <legend>Domy, o které máte zájem</legend>
+                <ul className="fm__chips" data-chips />
+                <p className="fm__prazdne" data-prazdne>{nb("Zatím nemáte vybraný žádný dům. Přidejte ho v seznamu domů, nebo pošlete dotaz obecně.")} <a href="#domy">Vybrat domy</a></p>
+                <input type="hidden" name="domy" />
+              </fieldset>
+              <div className="fm__r">
+                <label className="fm__f"><span>Jméno a příjmení</span><input name="jmeno" autoComplete="name" required /></label>
+                <label className="fm__f"><span>Telefon</span><input name="telefon" type="tel" autoComplete="tel" inputMode="tel" required /></label>
+              </div>
+              <label className="fm__f"><span>E-mail</span><input name="email" type="email" autoComplete="email" required /></label>
+              <fieldset className="fm__kdy">
+                <legend>Kdy se vám prohlídka hodí</legend>
+                {["Všední den", "Víkend", "Je mi to jedno"].map((k, i) => (
+                  <label key={k}><input type="radio" name="kdy" value={k} defaultChecked={i === 2} /><span>{k}</span></label>
+                ))}
+              </fieldset>
+              <label className="fm__f"><span>Zpráva (nepovinné)</span><textarea name="zprava" rows={3} /></label>
+              <p className="fm__err" role="alert" hidden data-err>Vyplňte prosím jméno, telefon a platný e-mail.</p>
+              <button className="btnO fm__s" type="submit"><span>ODESLAT POPTÁVKU</span><i /><Sipka /></button>
+              <p className="fm__gdpr">{nb("Údaje použijeme jen k domluvě prohlídky.")}</p>
+              <div className="fm__ok" hidden data-ok tabIndex={-1}>
+                <p className="d">Děkujeme</p>
+                <p>{nb("Prodejce se vám ozve a domluví s vámi termín prohlídky. Spěcháte? Volejte")} <a href={`tel:${TEL}`}>{TEL_TXT}</a>.</p>
+                <p className="lbl lbl--g">UKÁZKA: FORMULÁŘ ZATÍM NIKAM NEODESÍLÁ</p>
+              </div>
+            </form>
           </section>
         </main>
 
         <footer className="ft">
-          <div className="row ft__g">
-            <div className="c ft__s"><p className="d d--s">14 RODINNÝCH DOMŮ V&nbsp;BLATCI U&nbsp;OLOMOUCE</p></div>
-            <div className="c"><p className="lbl">PROJEKT</p><a className="on" href={`${BASE}/`}>Úvod</a><a href="#domy">Domy</a><a href="#situace">Situace</a><a href="#lokalita">Lokalita</a><a href={`${V6}standardy.html`}>Standardy</a></div>
-            <div className="c"><p className="lbl">PRODEJ</p><span>Pavel Čundrla</span><span>Impuls Reality</span><a href={`tel:${TEL}`}>{TEL_TXT}</a><a href={`mailto:${MAIL}`}>{MAIL}</a></div>
-            <div className="c"><p className="lbl">STAVÍ</p><span>HP DOMY</span><span>Blatec, okres Olomouc</span><p className="lbl ft__w">NABÍDKA DOMŮ</p><a className="in" href={`${V6}nabidka.html`}>Všech {VOLNE.length} volných domů <i>→</i></a></div>
-            <div className="c ft__logo"><Logo tenky /></div>
+          <div className="ft__g">
+            <div className="ft__s"><p className="d">14 rodinných domů v&nbsp;Blatci u&nbsp;Olomouce</p></div>
+            <div><p className="lbl">PROJEKT</p><a href="#domy">Domy</a><a href="#typy">Typy domů</a><a href="#lokalita">Lokalita</a><a href={`${V6}standardy.html`}>Standardy</a><a href={`${V6}galerie.html`}>Galerie</a></div>
+            <div><p className="lbl">PRODEJ</p><span>Pavel Čundrla</span><span>Impuls Reality</span><a href={`tel:${TEL}`}>{TEL_TXT}</a><a href={`mailto:${MAIL}`}>{MAIL}</a></div>
+            <div><p className="lbl">STAVÍ</p><span>HP DOMY</span><span>Blatec, okres Olomouc</span></div>
           </div>
           <Vykres className="ft__wm" k="wm" />
-          <div className="row ft__b"><span className="c lbl">© 2026 HP DOMY · BLATEC</span><a className="c" href={`${V6}kontakt.html`}>Kontakt</a><a className="c" href="#obsah">Nahoru ↑</a></div>
+          <div className="ft__b"><span className="lbl">© 2026 HP DOMY · BLATEC</span><a href="#obsah">Nahoru ↑</a></div>
         </footer>
       </div>
+
+      {/* lišta s výběrem – objeví se, když je v poptávce aspoň jeden dům */}
+      <aside className="tray" aria-label="Vybrané domy" data-tray hidden>
+        <p><span className="lbl">VAŠE POPTÁVKA</span><b data-tray-domy /></p>
+        <a className="btnO" href="#poptavka"><span>POPTAT (<b data-pocet>0</b>)</span><i /><Sipka /></a>
+      </aside>
+
+      {/* detail domu */}
+      <dialog className="dd" aria-labelledby="dd-t" data-dd>
+        <div className="dd__in">
+          <header className="dd__h">
+            <div><p className="lbl" data-dd-stav /><h2 id="dd-t" className="d" data-dd-t /></div>
+            <div className="dd__nav">
+              <button type="button" data-dd-krok="-1" aria-label="Předchozí dům">←</button>
+              <button type="button" data-dd-krok="1" aria-label="Další dům">→</button>
+              <button type="button" className="dd__x" data-dd-zavrit aria-label="Zavřít detail">✕</button>
+            </div>
+          </header>
+          <div className="dd__img" data-dd-img />
+          <div className="dd__thumbs" data-dd-thumbs />
+          <div className="dd__body">
+            <dl className="dd__f" data-dd-f />
+            <div className="dd__pl" data-dd-pl />
+          </div>
+          <div className="dd__a">
+            <button type="button" className="btnO dd__p" data-dd-pridat aria-pressed="false"><span data-dd-pridat-t>+ PŘIDAT DO POPTÁVKY</span></button>
+            <a className="btn" href="#poptavka" data-dd-poptat><span>DOMLUVIT PROHLÍDKU</span><i /><Sipka /></a>
+            <a className="lnk" data-dd-v6 href={`${V6}dum-8.html`}><span>CELÝ DETAIL DOMU</span><Sipka /></a>
+          </div>
+        </div>
+      </dialog>
+      <template id="pl-patrovy" dangerouslySetInnerHTML={{ __html: V.pa2 }} />
+      <template id="pl-prizemni" dangerouslySetInnerHTML={{ __html: V.pb2 }} />
       <script type="application/json" id="domy-data" dangerouslySetInnerHTML={{ __html: JSON.stringify(DATA_DOMU) }} />
       <Motion />
     </>
