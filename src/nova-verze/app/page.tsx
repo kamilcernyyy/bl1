@@ -90,7 +90,7 @@ export default async function Page() {
       <div className="frame">
         <span className="rul rul--l" aria-hidden="true" /><span className="rul rul--r" aria-hidden="true" />
         <header className="hd row">
-          <a className="hd__logo c" href={`${BASE}/`} aria-label="BLATEC HP DOMY – úvod"><Logo /><b>BLATEC</b><small>HP DOMY</small></a>
+          <a className="hd__logo c" href={`${BASE}/`}><Logo /><b>BLATEC</b><small>HP DOMY</small></a>
           <nav className="hd__nav" aria-label="Hlavní">
             <a className="c" href="#domy">DOMY<i /></a><a className="c" href="#situace">SITUACE<i /></a><a className="c" href="#lokalita">LOKALITA<i /></a>
             <a className="c" href={`${V6}standardy.html`}>STANDARDY<i /></a><a className="c c--o" href="#prohlidka">PROHLÍDKA<Sipka /></a>
@@ -98,7 +98,7 @@ export default async function Page() {
           <button className="hd__m c" type="button" aria-expanded="false" aria-controls="menu">MENU</button>
           <a className="hd__mo c c--o" href="#prohlidka">PROHLÍDKA</a>
         </header>
-        <nav className="menu" id="menu" aria-label="Menu" hidden>
+        <nav className="menu" id="menu" aria-label="Menu" inert>
           <a href="#domy">Domy</a><a href="#situace">Situace</a><a href="#lokalita">Lokalita</a><a href={`${V6}standardy.html`}>Standardy</a><a href={`${V6}galerie.html`}>Galerie</a><a className="o" href="#prohlidka">Domluvit prohlídku</a>
           <p className="lbl">PRODEJ · PAVEL ČUNDRLA</p><a className="menu__t" href={`tel:${TEL}`}>{TEL_TXT}</a>
         </nav>
@@ -196,7 +196,7 @@ export default async function Page() {
               <div className="c map__t"><h2 id="t-situ" className="d sp">Vyberte si dům v&nbsp;ulici</h2><p>{nb("Situace ukazuje všech čtrnáct pozemků, orientaci zahrad i to, kde budete parkovat.")}</p></div>
               <ul className="srows">
                 {radky.map(([t, v, p]) => (
-                  <li className="row" key={t}><span className="c">{t}<b>{v}</b></span><span className="c ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={p} fill="none" stroke="currentColor" strokeWidth="1.2" /></svg></span></li>
+                  <li className="row" key={t} data-v={v}><span className="c">{t}<b>{v}</b></span><span className="c ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={p} fill="none" stroke="currentColor" strokeWidth="1.2" /></svg></span></li>
                 ))}
               </ul>
             </div>
