@@ -494,3 +494,4 @@ section{border-bottom:1px solid var(--ln)}
 .tray.is-skryto{transform:translateY(140%);opacity:0;pointer-events:none}
 .js:not(.calm) .pm.is-on{transition-delay:1s}
 @media (min-width:721px) and (max-width:1023px){.kat__l{display:grid;grid-template-columns:1fr 1fr}.kat__l .hk:nth-child(odd){border-right:1px solid var(--ln)}.hk{grid-template-columns:56px 1fr auto}.hk__n{font-size:30px}}
+@media (min-width:721px) and (max-width:1023px){.kat__l{grid-template-columns:repeat(2,minmax(0,1fr))}.hk{min-width:0;padding:26px 24px}.hk__a>*{flex:1 1 auto;justify-content:center}}
