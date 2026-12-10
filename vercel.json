@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/blatec-3",
+      "destination": "/blatec-3/",
+      "permanent": false
+    },
+    {
       "source": "/nova-verze",
       "destination": "/nova-verze/",
       "permanent": false
