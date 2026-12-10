@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/blatec-parallax",
+      "destination": "/blatec-parallax/",
+      "permanent": false
+    },
+    {
       "source": "/blatec-3",
       "destination": "/blatec-3/",
       "permanent": false
